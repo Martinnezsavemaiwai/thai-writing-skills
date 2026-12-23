@@ -7,7 +7,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / "skills"
-NO_DASH_SKILLS = ["thai-writer", "thai-product-writer"]
+NO_DASH_SKILLS = ["thai-writer", "thai-product-writer", "thai-i18n"]
 CASE_FIELDS = {"id", "context", "audience", "input", "expected_characteristics",
                "bad_examples", "good_examples", "evaluation_notes"}
 FENCE = re.compile(r"```.*?```", re.S)
