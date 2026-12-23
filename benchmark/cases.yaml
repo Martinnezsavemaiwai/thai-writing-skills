@@ -4,8 +4,9 @@
 # 20 engineering/code/git, 15 business/product, 15 documentation,
 # 10 translation/localization = 100 cases.
 #
-# This file has 18 cases per-category-starter + 6 targeted failure-mode cases
-# (24 total) as a working set and a schema reference. Expanding to the full 100
+# This file has 46 cases: 18 per-category starters, 6 targeted failure-mode
+# cases, 3 adversarial cases (Evidence Hardening pass) and 19 thai-writer cases.
+# It is a working set and a schema reference. Expanding to the full 100
 # needs native-speaker review this research pass didn't have access to — see
 # research/README.md open questions. Do not treat the counts below as complete.
 #
