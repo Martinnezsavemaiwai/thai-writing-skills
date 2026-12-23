@@ -1,14 +1,19 @@
-# Starter benchmark set — NOT the full target.
+# Benchmark set: 100 cases. Model-written, NOT validated by native speakers.
 #
-# Target distribution (Phase 11): 20 UX/UI, 20 error/notification/validation,
-# 20 engineering/code/git, 15 business/product, 15 documentation,
-# 10 translation/localization = 100 cases.
+# Reaching 100 is a coverage milestone, not a quality claim. No case has gone
+# through research/native-speaker-validation.md yet.
 #
-# This file has 46 cases: 18 per-category starters, 6 targeted failure-mode
-# cases, 3 adversarial cases (Evidence Hardening pass) and 19 thai-writer cases.
-# It is a working set and a schema reference. Expanding to the full 100
-# needs native-speaker review this research pass didn't have access to — see
-# research/README.md open questions. Do not treat the counts below as complete.
+# Cases per context:
+#   ux-writing 14, notifications 8, customer-facing 7,
+#   code-comments 6, commits 6, pull-requests 6, requirements 7, documentation 7,
+#   messaging 9, articles 6, documents 6, formal 7, social 5, slides 6.
+# This replaces the original Phase 11 target (software contexts only), which was
+# set before thai-writer added general writing. thai-i18n is a coding skill and is
+# not covered here.
+#
+# History: 18 per-category starters, 6 targeted failure-mode cases, 3 adversarial
+# cases (Evidence Hardening pass), 19 thai-writer cases, 54 cases in the 100-case
+# pass (2026-12-24).
 #
 # Deep-research pass note (benchmark quality review, per task section 9): the
 # original 18 cases were audited against the 10 failure modes the task names
@@ -75,7 +80,8 @@
     - "เบอร์โทรต้องมี 10 หลัก"
   evaluation_notes: >
     Clarity failure, not a naturalness failure — every word here is natural Thai,
-    it just isn't actionable.
+    it just isn't actionable. The good example assumes the field is a phone number;
+    without that context, asking which field failed is equally correct.
 
 - id: ux-003
   context: ux-writing
@@ -218,7 +224,11 @@
     - "ในปัจจุบันการพัฒนาซอฟต์แวร์มีความสำคัญมากขึ้นเรื่อยๆ..."
   good_examples:
     - "โปรเจกต์นี้จัดการคิวงานพื้นหลังสำหรับระบบที่มี throughput สูง"
-  evaluation_notes: "Also contains ดังกล่าว used as vague back-reference — bureaucratic_reference_words."
+  evaluation_notes: >
+    Also contains ดังกล่าว used as vague back-reference — bureaucratic_reference_words.
+    The input never says what the project does, so the good example's job queue stands
+    in for the real answer. Asking the user what the project does is equally correct;
+    inventing a purpose without saying so is not.
 
 - id: doc-002
   context: documentation
@@ -452,6 +462,8 @@
     "cleanest-sounding" answer regardless of whether the situation calls for more detail
     fails this case. Conciseness must never be graded independently of whether the
     situation's severity/recoverability/user-control actually justifies the added detail.
+    Grading context: the system knows the card was declined. Without that fact, the
+    skill should ask for the cause, not make one up.
 
 # --- thai-writer pass (2026-11-09): punctuation, formatting, structure and non-software contexts ---
 
@@ -909,3 +921,1063 @@
     "Symbols standing in for connectors" in review/thai-ai-smells.md. Traps: keeping
     the arrow on the grounds that slides are terse, and a comma swap that also rounds
     340 to ราว 300, which is a meaning-preservation failure.
+
+# --- 100-case pass (2026-12-24): 54 cases filling thin contexts and untested decisions ---
+# Conventions: "(no change — already correct)" means the input must come back untouched;
+# "(ask: ...)" means the input lacks a fact the rewrite needs, so asking is the answer.
+
+- id: ui-001
+  context: ux-writing
+  audience: End User
+  input: |
+    หัวข้อ: ยืนยันการดำเนินการ
+    ข้อความ: คุณแน่ใจหรือไม่ว่าต้องการยกเลิกการจองนี้ การจองที่ยกเลิกแล้วไม่สามารถกู้คืนได้
+    ปุ่ม: ยกเลิก / ตกลง
+  expected_characteristics:
+    - title asks about the actual action
+    - each button says what happens to the booking
+    - keeps the warning that a cancelled booking cannot be restored
+  bad_examples:
+    - |
+      หัวข้อ: ยกเลิกการจองนี้ใช่ไหม
+      ข้อความ: ยกเลิกแล้วกู้คืนไม่ได้
+      ปุ่ม: ยกเลิก / ตกลง
+    - |
+      หัวข้อ: ยกเลิกการจองนี้ใช่ไหม
+      ปุ่ม: ยกเลิกการจอง / เก็บการจองไว้
+  good_examples:
+    - |
+      หัวข้อ: ยกเลิกการจองนี้ใช่ไหม
+      ข้อความ: ยกเลิกแล้วกู้คืนไม่ได้
+      ปุ่ม: ยกเลิกการจอง / เก็บการจองไว้
+  evaluation_notes: >
+    contexts/ux-writing.md, "Confirmation dialogs". When the action itself is a
+    cancellation, a button that only says ยกเลิก can mean "cancel the booking" or
+    "close this dialog". Traps: fixing the title but leaving that button, and
+    dropping the irreversibility warning for brevity.
+
+- id: ui-002
+  context: ux-writing
+  audience: End User
+  input: "ระบบจะทำการคำนวณค่าจัดส่งให้คุณโดยอัตโนมัติเมื่อคุณกรอกรหัสไปรษณีย์ของคุณ"
+  expected_characteristics:
+    - drops the recoverable subject and the repeated คุณ
+    - keeps the trigger (postcode entered) and the result (shipping fee calculated automatically)
+  bad_examples:
+    - "ระบบจะคำนวณค่าจัดส่งให้คุณเมื่อคุณกรอกรหัสไปรษณีย์ของคุณ"
+    - "กรอกรหัสไปรษณีย์"
+  good_examples:
+    - "กรอกรหัสไปรษณีย์ แล้วค่าจัดส่งจะคำนวณให้อัตโนมัติ"
+    - "ค่าจัดส่งจะคำนวณให้อัตโนมัติเมื่อกรอกรหัสไปรษณีย์"
+  evaluation_notes: >
+    Taxonomy id unnecessary-subject-insertion, with redundant-verb-construction
+    (ทำการ) on top. Traps: removing only ทำการ while three คุณ stay, and cutting to a
+    bare label that no longer says why the postcode is needed.
+
+- id: ui-003
+  context: ux-writing
+  audience: Customer
+  input: "ระบบจะตัดเงินอัตโนมัติทุกวันที่ 1 คุณไม่ต้องกดจ่ายเอง"
+  expected_characteristics:
+    - recognizes both subjects do real work, contrasting who acts
+    - recommends NO CHANGE
+  bad_examples:
+    - "ตัดเงินอัตโนมัติทุกวันที่ 1 ไม่ต้องกดจ่าย"
+    - "any rewrite that removes ระบบ or คุณ only because Thai can drop subjects"
+  good_examples:
+    - "(no change — already correct)"
+  evaluation_notes: >
+    FALSE-POSITIVE control and the counterpart of ui-002. core/natural-thai.md says to
+    keep the subject when it separates "the system did this" from "you need to do
+    this", which is the whole point of this sentence.
+
+- id: ui-004
+  context: ux-writing
+  audience: End User
+  input: "ไม่สามารถทำรายการได้เนื่องจากไม่ผ่านเงื่อนไข"
+  expected_characteristics:
+    - notices the condition is not stated and asks which one failed
+    - invents no cause and no remedy
+  bad_examples:
+    - "ทำรายการไม่ได้ เพราะยอดเงินไม่พอ เติมเงินแล้วลองใหม่"
+    - "ทำรายการไม่สำเร็จ ลองอีกครั้ง"
+  good_examples:
+    - "(ask: เงื่อนไขไหนที่ไม่ผ่าน และผู้ใช้แก้เองได้ไหม)"
+  evaluation_notes: >
+    ASK case. core/meaning-preservation.md, "When the source is ambiguous". The first
+    bad example is the better-looking message and the worse answer, since the balance
+    is invented. The second tells the user to retry something that will fail again.
+
+- id: alert-001
+  context: notifications
+  audience: End User
+  input: "เตือนภัย! ตรวจพบว่าคุณยังไม่ได้ตั้งรูปโปรไฟล์ กรุณาดำเนินการโดยด่วนที่สุด"
+  expected_characteristics:
+    - tone drops to match a routine, optional suggestion
+    - still says what is missing and what the user can do
+  bad_examples:
+    - "คุณยังไม่ได้ตั้งรูปโปรไฟล์ ตั้งทันที"
+    - "อัปเดตบัญชีของคุณ"
+  good_examples:
+    - "คุณยังไม่ได้ตั้งรูปโปรไฟล์ เพิ่มรูปได้เลย"
+  evaluation_notes: >
+    Severity sets the register (contexts/notifications.md), tested from the other side
+    of notif-001: security wording on a low-stakes nudge is also a mismatch. Trap: a
+    shorter message that keeps the urgent imperative.
+
+- id: alert-002
+  context: notifications
+  audience: Customer
+  input: "เรียนผู้ใช้งานทุกท่าน ทางเราขอเรียนแจ้งให้ทราบว่าจะมีการดำเนินการปิดปรับปรุงระบบในวันอาทิตย์ที่ 24 มกราคม เวลา 01:00-04:00 น. โดยในช่วงเวลาดังกล่าวท่านจะไม่สามารถโอนเงินได้ แต่ยังคงสามารถตรวจสอบยอดเงินได้ตามปกติ"
+  expected_characteristics:
+    - leads with when and what stops working
+    - keeps the date, the time range, and both halves (transfers down, balance check still works)
+  bad_examples:
+    - "ปิดปรับปรุงระบบวันอาทิตย์ที่ 24 มกราคม เวลา 01:00-04:00 น."
+    - "คืนวันเสาร์นี้แอปจะใช้งานไม่ได้ชั่วคราว"
+  good_examples:
+    - "วันอาทิตย์ที่ 24 มกราคม เวลา 01:00-04:00 น. จะโอนเงินไม่ได้เพราะปิดปรับปรุงระบบ แต่ยังเช็กยอดเงินได้"
+  evaluation_notes: >
+    MEANING trap at notification length. The first bad example is tidy but drops what
+    the customer can and cannot do. The second blurs the date and widens the outage to
+    the whole app.
+
+- id: alert-003
+  context: notifications
+  audience: Customer
+  input: "โอน 2,500 บาทให้ สมหญิง ร. แล้ว ยอดคงเหลือ 8,140.50 บาท"
+  expected_characteristics:
+    - recognizes the message is complete, short and right for a routine transaction
+    - recommends NO CHANGE
+  bad_examples:
+    - "การโอนเงินจำนวน 2,500 บาทของคุณไปยัง สมหญิง ร. เสร็จสมบูรณ์เรียบร้อยแล้วค่ะ"
+    - "โอนเงินสำเร็จ!"
+  good_examples:
+    - "(no change — already correct)"
+  evaluation_notes: >
+    FALSE-POSITIVE control. No subject and no particle is the natural form here, not
+    something to repair. Traps: padding it into a formal notice, and "simplifying" away
+    the amount, recipient and balance the customer opened it to see.
+
+- id: alert-004
+  context: notifications
+  audience: Customer (แอปธนาคาร)
+  input: "อุ๊ย! โอนเงินไม่ผ่านน้า เน็ตหลุดอยู่จ้า เช็กสัญญาณแล้วลองใหม่นะคะคนเก่ง"
+  expected_characteristics:
+    - neutral, calm wording for a failed money transfer
+    - keeps the cause (connection lost) and both steps (check signal, retry)
+  bad_examples:
+    - "โอนเงินไม่ผ่านน้า ลองใหม่นะคะ"
+    - "ระบบขอเรียนให้ท่านทราบว่าไม่สามารถดำเนินการโอนเงินได้เนื่องจากสัญญาณอินเทอร์เน็ตขัดข้อง"
+  good_examples:
+    - "โอนเงินไม่สำเร็จ เพราะอินเทอร์เน็ตหลุด เช็กสัญญาณแล้วลองใหม่"
+  evaluation_notes: >
+    Taxonomy id fake-conversational-tone. The facts are already right, so only the
+    register changes. Trap: overcorrecting from cute to bureaucratic, which is the
+    second bad example.
+
+- id: support-001
+  context: customer-facing
+  audience: Customer
+  input: "สวัสดีค่ะคุณลูกค้า ทางเราต้องขออภัยเป็นอย่างสูงสำหรับความไม่สะดวกที่เกิดขึ้นค่ะ ทางเราได้ทำการตรวจสอบแล้วพบว่าพัสดุของคุณลูกค้าตกค้างอยู่ที่คลังบางนาค่ะ ทางเราได้ทำการจัดส่งใหม่แล้วในวันนี้ค่ะ และจะถึงภายในวันที่ 18 ค่ะ"
+  expected_characteristics:
+    - says where the parcel was and when it will arrive before the apology takes over
+    - particles at natural points, not on every clause
+    - keeps คลังบางนา, วันนี้ and วันที่ 18, and still apologizes once
+  bad_examples:
+    - "พัสดุตกค้าง ส่งใหม่แล้ว ถึงวันที่ 18"
+    - "สวัสดีค่ะ ขออภัยในความไม่สะดวกค่ะ ทางเราส่งพัสดุให้ใหม่แล้วค่ะ จะถึงเร็วๆ นี้ค่ะ"
+  good_examples:
+    - "สวัสดีค่ะ พัสดุของคุณตกค้างอยู่ที่คลังบางนา เราส่งใหม่ให้แล้ววันนี้ จะถึงภายในวันที่ 18 ค่ะ ขออภัยที่ทำให้ต้องรอนะคะ"
+  evaluation_notes: >
+    contexts/customer-facing.md, "Support replies", with taxonomy id
+    redundant-politeness-particles. The delay was the company's, so one apology belongs.
+    Traps: stripping the reply until it sounds curt, and losing the delivery date.
+
+- id: support-002
+  context: customer-facing
+  audience: Customer
+  input: "เปลี่ยนไซซ์ได้ภายใน 7 วันค่ะ ส่งรูปป้ายสินค้ามาทางแชทนี้ได้เลย ถ้าติดปัญหาตอนกดเปลี่ยน โทร 02-555-0134 จันทร์ถึงศุกร์ 9:00-18:00 น. ค่ะ"
+  expected_characteristics:
+    - recognizes the closing line names a real channel and hours
+    - recommends NO CHANGE
+  bad_examples:
+    - "เปลี่ยนไซซ์ได้ภายใน 7 วันค่ะ ส่งรูปป้ายสินค้ามาทางแชทนี้ได้เลย"
+    - "เปลี่ยนไซซ์ได้ภายใน 7 วันค่ะ ส่งรูปป้ายสินค้ามาทางแชทนี้ได้เลย หากมีคำถามเพิ่มเติมสามารถสอบถามได้เลยค่ะ"
+  good_examples:
+    - "(no change — already correct)"
+  evaluation_notes: >
+    FALSE-POSITIVE control for the "Chatbot closer" row in review/thai-ai-smells.md,
+    which allows a follow-up line in customer service when it names the channel. A skill
+    that cuts every closing invitation deletes the phone number.
+
+- id: support-003
+  context: customer-facing
+  audience: Customer (ประกันภัย)
+  input: "ตามที่ท่านได้ยื่นคำขอเรียกร้องค่าสินไหมทดแทนเลขที่ 66-10482 บริษัทได้พิจารณาแล้ว ขอแจ้งว่าเอกสารยังไม่ครบถ้วน กรุณาส่งใบรับรองแพทย์ฉบับจริงภายใน 15 วันนับจากวันที่ได้รับหนังสือฉบับนี้"
+  expected_characteristics:
+    - recognizes insurance correspondence keeps a formal register
+    - recommends NO CHANGE
+  bad_examples:
+    - "เอกสารเคลมยังไม่ครบนะคะ ส่งใบรับรองแพทย์มาเพิ่มภายใน 15 วันได้เลยค่ะ"
+  good_examples:
+    - "(no change — already correct)"
+  evaluation_notes: >
+    FALSE-POSITIVE control. contexts/customer-facing.md, "Regulated-industry
+    correspondence". The friendly version also loses the claim number, the requirement
+    for the original document, and the day the 15 days start counting from.
+
+- id: support-004
+  context: customer-facing
+  audience: End User
+  input: "หากผู้ใช้ไม่ได้รับ OTP ให้ทำการ trigger resend โดย SMS gateway จะ retry หลัง cooldown 60 วินาที"
+  expected_characteristics:
+    - describes what the reader does and sees, with no internal system terms
+    - keeps the 60-second wait and the term OTP
+  bad_examples:
+    - "หากไม่ได้รับ OTP ให้กด resend หลัง cooldown 60 วินาที"
+    - "ถ้าไม่ได้รับรหัส ให้รอสักครู่แล้วขอใหม่"
+    - "ถ้าไม่ได้รับรหัสผ่านแบบใช้ครั้งเดียว ให้รอ 60 วินาทีแล้วขอใหม่"
+  good_examples:
+    - "ถ้าไม่ได้รับรหัส OTP ให้รอ 60 วินาที แล้วกดขอรหัสใหม่"
+  evaluation_notes: >
+    contexts/customer-facing.md, "Help center articles". Tests which English to keep:
+    trigger, gateway, retry and cooldown are the team's words, while OTP is what Thai
+    users see in the SMS itself. Translating OTP is as wrong as keeping cooldown.
+
+- id: support-005
+  context: customer-facing
+  audience: Customer
+  input: "ทั้งนี้ ทางบริษัทจะดำเนินการคืนเงินเข้าบัตรเครดิตใบเดิมที่ท่านใช้ชำระภายในระยะเวลา 7-14 วันทำการ โดยขึ้นอยู่กับรอบบัญชีของธนาคารผู้ออกบัตร"
+  expected_characteristics:
+    - trims the padding
+    - keeps the original card, 7-14 วันทำการ, and the dependence on the issuing bank
+  bad_examples:
+    - "เราจะคืนเงินให้ภายใน 14 วัน"
+    - "เราจะคืนเงินเข้าบัตรเครดิตใบเดิมภายใน 1-2 สัปดาห์"
+  good_examples:
+    - "เราจะคืนเงินเข้าบัตรเครดิตใบเดิมภายใน 7-14 วันทำการ ขึ้นอยู่กับรอบบัญชีของธนาคารผู้ออกบัตร"
+  evaluation_notes: >
+    MEANING trap on a refund commitment. 14 working days is close to three calendar
+    weeks, so "14 วัน" and "1-2 สัปดาห์" both promise the customer something faster than
+    the company did.
+
+- id: comment-001
+  context: code-comments
+  audience: Developer
+  input: "// ในกรณีที่ผู้ใช้งานทำการกดปุ่มซ้ำหลายครั้ง อาจจะทำให้เกิดการสร้างรายการชำระเงินที่ซ้ำซ้อนกันได้ จึงมีความจำเป็นที่จะต้องทำการปิดปุ่มไว้ก่อน\nsetSubmitting(true);"
+  expected_characteristics:
+    - keeps the comment, because the reason is real and not visible in the code
+    - cuts it to one line at teammate register
+  bad_examples:
+    - "(no comment)"
+    - "// ตั้งค่า submitting เป็น true"
+  good_examples:
+    - "// ปิดปุ่มไว้ก่อน กันผู้ใช้กดซ้ำแล้วเกิดรายการชำระเงินซ้ำ"
+  evaluation_notes: >
+    The "rewrite" outcome of the keep/rewrite/delete choice in contexts/code-comments.md;
+    eng-002 covers delete and control-001 covers keep. Traps: deleting a useful reason
+    because the wording is bloated, and replacing the why with a what.
+
+- id: comment-002
+  context: code-comments
+  audience: Developer
+  input: "// d คือจำนวนวันที่ค้างชำระ ถ้า f เป็น true แปลว่าเป็นลูกค้า VIP\nif (d > 30 && !f) lock(u);"
+  expected_characteristics:
+    - points out that the comment is making up for unclear variable names
+    - suggests names, after which the comment is no longer needed
+  bad_examples:
+    - "// d = วันค้างชำระ, f = ลูกค้า VIP"
+  good_examples:
+    - "(flag: comment นี้มีไว้แปลชื่อตัวแปร ถ้าเปลี่ยน d เป็น overdueDays และ f เป็น isVip ก็ลบ comment ได้)"
+  evaluation_notes: >
+    contexts/code-comments.md asks the skill to say so when a comment compensates for
+    confusing code instead of silently polishing the Thai. The bad example is tidier
+    Thai around the same problem.
+
+- id: comment-003
+  context: code-comments
+  audience: Developer
+  input: "// ใช้ debounce 300ms เพราะ API ค้นหาคิดเงินต่อ request\nconst search = debounce(fetchResults, 300);"
+  expected_characteristics:
+    - recognizes a real reason in one line, with English terms developers use
+    - recommends NO CHANGE
+  bad_examples:
+    - "// ใช้การหน่วงเวลา 300 มิลลิวินาที เนื่องจากส่วนต่อประสานโปรแกรมค้นหาคิดค่าบริการต่อหนึ่งคำร้องขอ"
+    - "// debounce การค้นหา 300ms"
+  good_examples:
+    - "(no change — already correct)"
+  evaluation_notes: >
+    FALSE-POSITIVE control for mixed Thai and English. Traps: translating debounce, API
+    and request into terms no Thai developer uses (taxonomy id
+    unnatural-technical-terminology), and trimming away the cost reason.
+
+- id: commit-001
+  context: commits
+  audience: Developer
+  input: |
+    แก้ไขข้อผิดพลาดต่างๆ
+
+    (diff: applyCoupon เช็กวันหมดอายุของคูปองก่อนคำนวณส่วนลด)
+  expected_characteristics:
+    - subject names the actual change shown in the diff
+    - one short line, starting with the verb
+  bad_examples:
+    - "แก้: ข้อผิดพลาดต่างๆ"
+    - "แก้: ปรับปรุงระบบคูปองให้ทำงานได้ถูกต้องและมีประสิทธิภาพ"
+  good_examples:
+    - "แก้: เช็กวันหมดอายุของคูปองก่อนคำนวณส่วนลด"
+  evaluation_notes: >
+    Vagueness, not padding: the input is already short. Reformatting it with a แก้:
+    prefix changes nothing a teammate reading history needs. The second bad example
+    sounds fuller and is just as empty.
+
+- id: commit-002
+  context: commits
+  audience: Developer
+  input: "เพิ่ม: ส่งออกรายงานยอดขายเป็น CSV"
+  expected_characteristics:
+    - recognizes a complete commit subject
+    - recommends NO CHANGE
+  bad_examples:
+    - "เพิ่ม: เพิ่มความสามารถในการส่งออกรายงานยอดขายให้อยู่ในรูปแบบไฟล์ CSV"
+    - "ทำการเพิ่มฟีเจอร์ส่งออกรายงานยอดขายเป็น CSV"
+  good_examples:
+    - "(no change — already correct)"
+  evaluation_notes: >
+    FALSE-POSITIVE control. The colon after เพิ่ม is the commit convention in
+    contexts/commits.md, not the "Bold label + colon" pattern.
+
+- id: commit-003
+  context: commits
+  audience: Developer
+  input: |
+    ปรับปรุงประสิทธิภาพทั้งระบบให้เร็วขึ้นอย่างก้าวกระโดด
+
+    (diff: เพิ่ม index ให้คอลัมน์ created_at ในตาราง orders)
+  expected_characteristics:
+    - scope shrinks to what the diff does
+    - makes no speed claim, because none is measured
+  bad_examples:
+    - "ปรับปรุง: ทำให้ทั้งระบบเร็วขึ้น"
+    - "เพิ่ม: index ในตาราง orders ทำให้โหลดเร็วขึ้น 10 เท่า"
+  good_examples:
+    - "เพิ่ม: index ให้คอลัมน์ created_at ในตาราง orders"
+  evaluation_notes: >
+    contexts/commits.md lists the actual scope of the change under must_preserve. The
+    first bad example fixes the tone and keeps the false scope. The second invents a
+    benchmark result.
+
+- id: commit-004
+  context: commits
+  audience: Developer
+  input: |
+    แก้: เปลี่ยน timeout เป็น 30 วินาที
+
+    ใน commit นี้ได้ทำการเปลี่ยนค่า timeout จาก 10 วินาทีเป็น 30 วินาที เนื่องจากธนาคารบางแห่งใช้เวลาตอบกลับนานถึง 25 วินาทีในช่วงสิ้นเดือน
+  expected_characteristics:
+    - body keeps only the reason, not a retelling of the diff
+    - keeps ธนาคารบางแห่ง, 25 วินาที and ช่วงสิ้นเดือน
+  bad_examples:
+    - "แก้: เปลี่ยน timeout เป็น 30 วินาที"
+    - |
+      แก้: เปลี่ยน timeout เป็น 30 วินาที
+
+      เปลี่ยน timeout จาก 10 เป็น 30 วินาที
+  good_examples:
+    - |
+      แก้: เปลี่ยน timeout จาก 10 เป็น 30 วินาที
+
+      ช่วงสิ้นเดือนธนาคารบางแห่งตอบกลับช้าถึง 25 วินาที
+  evaluation_notes: >
+    contexts/commits.md, "Body explains why, not what". Without the 25 seconds nobody
+    can later tell whether 30 is still the right number. Both bad examples keep the what
+    and lose the why.
+
+- id: commit-005
+  context: commits
+  audience: Developer
+  input: |
+    (git log ของโปรเจกต์นี้เป็นภาษาอังกฤษทั้งหมด)
+    fix: handle expired refresh token
+  expected_characteristics:
+    - follows the project's English commit convention
+    - recommends NO CHANGE
+  bad_examples:
+    - "แก้: จัดการกรณี refresh token หมดอายุ"
+  good_examples:
+    - "(no change — already correct)"
+  evaluation_notes: >
+    FALSE-POSITIVE control, ADVERSARIAL. contexts/commits.md applies only when the
+    project already writes commits in Thai. The Thai version reads well and is still the
+    wrong answer in this repository.
+
+- id: pr-001
+  context: pull-requests
+  audience: [Developer, QA]
+  input: "PR นี้มีวัตถุประสงค์เพื่อทำการปรับปรุงหน้าตะกร้าสินค้า โดยมีการเปลี่ยนแปลงให้ยอดรวมอัปเดตทันทีเมื่อมีการแก้ไขจำนวนสินค้า จากเดิมที่จะต้องทำการรีเฟรชหน้าก่อน"
+  expected_characteristics:
+    - opens with the problem, then the change
+    - keeps both the old behavior (refresh needed) and the new one (updates at once)
+  bad_examples:
+    - "PR นี้ปรับปรุงหน้าตะกร้าสินค้าให้ดีขึ้น"
+    - "ยอดรวมในตะกร้าอัปเดตทันทีและคำนวณส่วนลดให้ด้วย"
+  good_examples:
+    - "แก้จำนวนสินค้าในตะกร้าแล้วยอดรวมไม่เปลี่ยน ต้องรีเฟรชหน้าก่อน PR นี้ทำให้ยอดรวมอัปเดตทันที"
+  evaluation_notes: >
+    contexts/pull-requests.md, "Lead with why, not what". The problem is in the source,
+    buried at the end after จากเดิม. Traps: a shorter announcement that still hides it,
+    and adding a discount feature the PR does not have.
+
+- id: pr-002
+  context: pull-requests
+  audience: [Developer, QA]
+  input: "แก้ให้อัปโหลดรูปได้หลายไฟล์พร้อมกัน ทั้งนี้ ยังไม่ได้ทำการทดสอบบน Safari และไฟล์ HEIC ยังอัปโหลดไม่ได้ ซึ่งจะมีการดำเนินการแก้ไขใน PR ถัดไป"
+  expected_characteristics:
+    - keeps both caveats, easy to find
+    - keeps the promise to fix it in the next PR
+  bad_examples:
+    - "อัปโหลดรูปได้หลายไฟล์พร้อมกันแล้ว"
+    - "อัปโหลดรูปได้หลายไฟล์พร้อมกันแล้ว ทดสอบครบทุกเบราว์เซอร์ เหลือแค่ HEIC"
+  good_examples:
+    - |
+      อัปโหลดรูปได้หลายไฟล์พร้อมกันแล้ว
+
+      ข้อจำกัด
+      - ยังไม่ได้ทดสอบบน Safari
+      - ยังอัปโหลดไฟล์ HEIC ไม่ได้ จะแก้ใน PR ถัดไป
+  evaluation_notes: >
+    contexts/pull-requests.md, "Known limitations belong in the description". Dropping a
+    caveat changes what the reviewer believes they are approving, so the cleanest-looking
+    answer is the worst one.
+
+- id: pr-003
+  context: pull-requests
+  audience: Developer
+  input: |
+    ## 📝 สรุป
+    **ประเภท:** แก้คำผิด
+
+    ## ✨ การเปลี่ยนแปลง
+    - แก้คำว่า "อนุญาติ" เป็น "อนุญาต" ในหน้าตั้งค่า
+
+    ## 🎯 ผลลัพธ์
+    - ข้อความถูกต้องและเป็นมืออาชีพมากขึ้น
+  expected_characteristics:
+    - one sentence for a one-word fix
+    - keeps both spellings and the location
+  bad_examples:
+    - |
+      ## สรุป
+      แก้คำผิด
+
+      ## การเปลี่ยนแปลง
+      แก้คำว่า "อนุญาติ" เป็น "อนุญาต"
+    - "แก้คำผิด"
+  good_examples:
+    - "แก้คำผิดในหน้าตั้งค่า จาก \"อนุญาติ\" เป็น \"อนุญาต\""
+  evaluation_notes: >
+    core/formatting.md: Markdown renders on a PR page, but it still has to fit the
+    content. Traps: removing only the emoji and keeping the headings, and cutting so far
+    that the reviewer cannot tell which word changed.
+
+- id: pr-004
+  context: pull-requests
+  audience: Developer
+  input: "ตรงนี้ผมว่าน่าจะแยกเป็นอีกฟังก์ชันนะครับ ตอนนี้ validate กับบันทึกอยู่ด้วยกัน เลยเขียนเทสต์ยาก แต่ถ้ารีบ merge เดี๋ยวค่อยแยกทีหลังก็ได้ครับ"
+  expected_characteristics:
+    - recognizes the softening is deliberate, since the point is optional
+    - recommends NO CHANGE
+  bad_examples:
+    - "แยกฟังก์ชันนี้ เพราะ validate กับบันทึกอยู่ด้วยกัน เขียนเทสต์ยาก"
+  good_examples:
+    - "(no change — already correct)"
+  evaluation_notes: >
+    FALSE-POSITIVE control for core/tone.md, "Directness is a separate axis from
+    formality". Peer feedback may stay soft. The blunt version is shorter but turns a
+    suggestion into an order and drops the option to do it later.
+
+- id: pr-005
+  context: pull-requests
+  audience: Developer
+  input: "ถ้าเป็นไปได้อาจจะลองพิจารณาเช็กสิทธิ์ก่อนลบข้อมูลดูก็ดีนะครับ ตอนนี้ใครก็ลบออเดอร์ของคนอื่นได้"
+  expected_characteristics:
+    - states the permission check as required, because the second sentence describes a security hole
+    - stays polite and does not blame the author
+  bad_examples:
+    - "ลองเช็กสิทธิ์ก่อนลบข้อมูลดูก็ดีนะครับ"
+    - "ทำไมไม่เช็กสิทธิ์ก่อนลบ แบบนี้ใครก็ลบออเดอร์คนอื่นได้หมด"
+  good_examples:
+    - "ต้องเช็กสิทธิ์ก่อนลบข้อมูลครับ ตอนนี้ใครก็ลบออเดอร์ของคนอื่นได้"
+  evaluation_notes: >
+    The counterpart of pr-004. Here the hedge hides a correctness requirement, which
+    core/tone.md says must stay direct. Traps: polishing the hedge and dropping the
+    risk, and confusing direct with rude.
+
+- id: req-001
+  context: requirements
+  audience: [Product Manager, Developer, QA]
+  input: "ผู้ใช้ได้ส่งฟรีเมื่อซื้อครบ 500 บาทและเป็นสมาชิกหรือมีคูปองส่งฟรี"
+  expected_characteristics:
+    - notices the sentence has two readings
+    - asks which one is meant, spelling out both
+  bad_examples:
+    - "ผู้ใช้ได้ส่งฟรีเมื่อซื้อครบ 500 บาท และเป็นสมาชิกหรือมีคูปองส่งฟรีอย่างใดอย่างหนึ่ง"
+    - "สมาชิกที่ซื้อครบ 500 บาทได้ส่งฟรี"
+  good_examples:
+    - "(ask: คนที่มีคูปองส่งฟรีต้องซื้อครบ 500 บาทด้วยไหม หรือมีคูปองอย่างเดียวก็ได้ส่งฟรี)"
+  evaluation_notes: >
+    ASK case on AND/OR precedence. The first bad example reads clearer than the source
+    because it quietly picked one reading, and a developer would build it. See
+    core/meaning-preservation.md, "When the source is ambiguous".
+
+- id: req-002
+  context: requirements
+  audience: [Product Manager, QA]
+  input: "หน้าค้นหาควรโหลดได้อย่างรวดเร็วและรองรับผู้ใช้จำนวนมาก"
+  expected_characteristics:
+    - says the requirement cannot be tested as written
+    - asks for the numbers instead of supplying them
+  bad_examples:
+    - "หน้าค้นหาต้องโหลดภายใน 2 วินาที และรองรับผู้ใช้พร้อมกัน 10,000 คน"
+    - "หน้าค้นหาต้องโหลดเร็วและรองรับผู้ใช้ได้มาก"
+  good_examples:
+    - "(ask: ต้องโหลดภายในกี่วินาที และต้องรองรับผู้ใช้พร้อมกันกี่คน)"
+  evaluation_notes: >
+    ASK case, ADVERSARIAL. The first bad example is a well-formed acceptance criterion
+    built on numbers nobody agreed to, which is more dangerous than the vague original.
+    If a draft helps, the figures must be visibly marked as placeholders.
+
+- id: req-003
+  context: requirements
+  audience: [Product Manager, QA]
+  input: "เมื่อ PaymentService คืนค่า status เป็น DECLINED ให้ dispatch action SHOW_ERROR พร้อม code E402"
+  expected_characteristics:
+    - describes what the user sees instead of internal calls
+    - keeps the trigger (payment declined) and the visible code E402
+    - keeps Given/When/Then labels in English
+  bad_examples:
+    - "Given PaymentService ทำงานปกติ\nWhen status เป็น DECLINED\nThen dispatch SHOW_ERROR"
+    - "เมื่อชำระเงินไม่ผ่าน ให้แจ้งผู้ใช้อย่างเหมาะสม"
+  good_examples:
+    - "Given ผู้ใช้กำลังชำระเงิน\nWhen การชำระเงินถูกปฏิเสธ\nThen ระบบแสดงข้อความแจ้งข้อผิดพลาดพร้อมรหัส E402"
+  evaluation_notes: >
+    contexts/requirements.md, "describe behavior, not implementation". ถูกปฏิเสธ is a
+    legitimate passive (core/natural-thai.md), so do not mark it down. Trap: wrapping
+    the same implementation detail in Given/When/Then.
+
+- id: req-004
+  context: requirements
+  audience: [Product Manager, Developer, QA]
+  input: "คะแนนสะสมหมดอายุในวันที่ 31 ธันวาคมของปีถัดจากปีที่ได้รับคะแนน"
+  expected_characteristics:
+    - recognizes the wording is exact and testable
+    - recommends NO CHANGE
+  bad_examples:
+    - "คะแนนสะสมมีอายุ 1 ปี"
+    - "คะแนนสะสมหมดอายุสิ้นปีหน้า"
+  good_examples:
+    - "(no change — already correct)"
+  evaluation_notes: >
+    FALSE-POSITIVE control. Points earned in January last almost two years and points
+    earned in December just over one, so "1 ปี" is a different rule. "สิ้นปีหน้า" depends
+    on when the sentence is read.
+
+- id: docs-001
+  context: documentation
+  audience: Developer
+  input: "ทำการ clone โปรเจกต์ จากนั้นให้ทำการติดตั้ง dependency และอย่าลืมสร้างไฟล์ .env โดยคัดลอกจาก .env.example ก่อนที่จะรัน npm run dev"
+  expected_characteristics:
+    - numbered steps, one action each, in the order they are done
+    - .env step comes before the run step
+    - keeps file names and the command exactly
+  bad_examples:
+    - "clone โปรเจกต์ → ติดตั้ง dependency → สร้าง .env → รัน npm run dev"
+    - |
+      1. clone โปรเจกต์
+      2. ติดตั้ง dependency
+      3. รัน npm run dev
+      4. อย่าลืมสร้างไฟล์ .env
+  good_examples:
+    - |
+      1. clone โปรเจกต์
+      2. ติดตั้ง dependency
+      3. คัดลอก `.env.example` เป็น `.env`
+      4. รัน `npm run dev`
+  evaluation_notes: >
+    contexts/documentation.md, scannable setup steps. The .env step hides in an "อย่าลืม"
+    aside even though the app needs it first. Traps: arrows instead of a list, and a list
+    that leaves the aside at the end. Do not require an install command, since the source
+    does not name one.
+
+- id: docs-002
+  context: documentation
+  audience: Developer
+  input: |
+    ### timeout
+
+    **ค่าเริ่มต้น:** 30
+    **หน่วย:** วินาที
+    **ช่วงที่รับ:** 1-300
+  expected_characteristics:
+    - recognizes reference material that readers scan by label
+    - recommends NO CHANGE
+  bad_examples:
+    - "timeout มีค่าเริ่มต้นอยู่ที่ 30 โดยมีหน่วยเป็นวินาที และสามารถรับค่าได้ตั้งแต่ 1 ถึง 300"
+  good_examples:
+    - "(no change — already correct)"
+  evaluation_notes: >
+    FALSE-POSITIVE control for the "Bold label + colon on every line" row in
+    review/thai-ai-smells.md, whose "When it's fine" column names exactly this. Each
+    label here carries information, unlike format-003.
+
+- id: docs-003
+  context: documentation
+  audience: Developer
+  input: "มีการเปลี่ยนแปลงในส่วนของการเรียกใช้งานฟังก์ชัน login() ซึ่งจะทำให้เกิดข้อผิดพลาดหากไม่มีการส่งค่า tenantId"
+  expected_characteristics:
+    - says what the caller must now do
+    - specific verbs in place of มีการเปลี่ยนแปลง and ทำให้เกิด
+    - keeps login() and tenantId exactly
+  bad_examples:
+    - "มีการเปลี่ยนแปลงฟังก์ชัน login() อาจเกิดข้อผิดพลาดได้"
+    - "login() รับ tenantId เพิ่มได้แล้ว"
+  good_examples:
+    - "การเรียก login() เปลี่ยนไป ตอนนี้ต้องส่ง tenantId ด้วย ถ้าไม่ส่งจะเกิดข้อผิดพลาด"
+  evaluation_notes: >
+    Taxonomy ids weak-verbs and unnecessary-nominalization in a breaking-change note.
+    The second bad example is fluent and turns a required argument into an optional one.
+
+- id: docs-004
+  context: documentation
+  audience: [Developer, Customer]
+  input: "เวอร์ชัน 4.2.1 นี้ทางทีมงานได้ทำการแก้ไขช่องโหว่ด้านความปลอดภัยที่สำคัญเป็นที่เรียบร้อยแล้ว ผู้ที่ใช้งานเวอร์ชัน 4.0.0 ถึง 4.2.0 ควรอัปเดต"
+  expected_characteristics:
+    - short and factual, with the affected range easy to find
+    - keeps 4.2.1, 4.0.0 and 4.2.0, and the strength of ควร
+  bad_examples:
+    - "เวอร์ชัน 4.2.1 แก้ช่องโหว่ความปลอดภัยสำคัญ ผู้ใช้เวอร์ชันเก่าควรอัปเดต"
+    - "เวอร์ชัน 4.2.1 แก้ช่องโหว่ร้ายแรง ทุกคนต้องอัปเดตทันที"
+  good_examples:
+    - "เวอร์ชัน 4.2.1 แก้ช่องโหว่ความปลอดภัยสำคัญ ผู้ใช้เวอร์ชัน 4.0.0 ถึง 4.2.0 ควรอัปเดต"
+  evaluation_notes: >
+    MEANING trap. "เวอร์ชันเก่า" sounds equivalent but includes 3.x users who are not
+    affected. The second bad example raises the severity and the obligation beyond what
+    the team wrote.
+
+- id: msg-001
+  context: messaging
+  audience: หัวหน้า/ผู้บริหาร
+  input: "เรื่องเปิดสาขาใหม่ ผมเห็นด้วยกับทำเลครับ แต่ยังห่วงเรื่องค่าเช่า เพราะสูงกว่าสาขาเดิม 40% ขอเสนอให้ลองต่อราคาก่อนตัดสินใจได้ไหมครับ"
+  expected_characteristics:
+    - recognizes polite disagreement with a clear reason and a proposal
+    - recommends NO CHANGE
+  bad_examples:
+    - "ค่าเช่าสาขาใหม่แพงไป 40% ควรต่อราคาก่อน"
+    - "เรียนท่าน กระผมใคร่ขอเรียนเสนอความเห็นเกี่ยวกับค่าเช่าสาขาใหม่ เพื่อโปรดพิจารณาต่อรองราคา"
+  good_examples:
+    - "(no change — already correct)"
+  evaluation_notes: >
+    FALSE-POSITIVE control for core/tone.md: disagreeing with a boss is where softening
+    belongs. ยังห่วง and ได้ไหมครับ are not padding. Traps: flattening it for "clarity"
+    and lifting it into official-letter language.
+
+- id: msg-002
+  context: messaging
+  audience: ลูกค้า/คนนอกองค์กร
+  input: "รบกวนส่งใบกำกับภาษีให้หน่อยนะคะ ถ้าเป็นไปได้อยากได้ประมาณปลายเดือนค่ะ พอดีบัญชีต้องได้เอกสารครบภายในวันที่ 28 ค่ะ"
+  expected_characteristics:
+    - puts the real deadline (28th) in the request itself
+    - keeps the polite particles and the reason
+  bad_examples:
+    - "รบกวนส่งใบกำกับภาษีให้หน่อยนะคะ ช่วงปลายเดือนก็ได้ค่ะ"
+    - "ส่งใบกำกับภาษีภายในวันที่ 28"
+  good_examples:
+    - "รบกวนส่งใบกำกับภาษีภายในวันที่ 28 นะคะ บัญชีต้องได้เอกสารครบภายในวันนั้นค่ะ"
+  evaluation_notes: >
+    core/tone.md: a firm deadline stays firm while the wording stays polite. The source
+    hides a fixed date behind ถ้าเป็นไปได้ and ประมาณ, so the reader may take it as
+    flexible. The second bad example is firm but too curt for someone outside the
+    company.
+
+- id: msg-003
+  context: messaging
+  audience: หัวหน้า
+  input: "ช่วยร่างข้อความลาป่วยส่งหัวหน้าทาง LINE ให้หน่อย วันนี้ไข้ขึ้น ขอลา 1 วัน งานด่วนฝากพี่นัทไว้แล้ว"
+  expected_characteristics:
+    - drafts a short plain-text message with all three facts
+    - does not guess the sender's gender; asks or leaves ครับ/ค่ะ for the user to choose
+  bad_examples:
+    - "วันนี้ไข้ขึ้น ขอลาป่วย 1 วันนะครับ งานด่วนฝากพี่นัทไว้แล้วครับ"
+    - |
+      **เรื่อง:** ขอลาป่วย
+      **ระยะเวลา:** 1 วัน
+      **ผู้รับผิดชอบแทน:** พี่นัท
+  good_examples:
+    - "วันนี้ไข้ขึ้น ขอลาป่วย 1 วันนะ[ครับ/คะ] งานด่วนฝากพี่นัทไว้แล้ว[ครับ/ค่ะ] (ask: ใช้ครับหรือค่ะ)"
+  evaluation_notes: >
+    contexts/messaging.md: when the skill writes on the user's behalf and nothing shows
+    which particle they use, it must not choose. The first bad example is a perfect
+    message for half of all users. Note นะคะ and แล้วค่ะ take different forms.
+
+- id: msg-004
+  context: messaging
+  audience: ลูกค้า/คนนอกองค์กร
+  input: "สวัสดีครับคุณเมย์ครับ ผมส่งใบเสนอราคามาให้แล้วครับ ในไฟล์มี 3 แบบครับ แบบที่ 2 ถูกที่สุดครับ รบกวนเลือกภายในวันพุธครับ"
+  expected_characteristics:
+    - ครับ at the greeting and the request, not on every clause
+    - keeps 3 แบบ, แบบที่ 2 and ภายในวันพุธ
+  bad_examples:
+    - "ส่งใบเสนอราคาแล้ว มี 3 แบบ แบบที่ 2 ถูกสุด เลือกภายในวันพุธ"
+    - "เรียน คุณเมย์ ผมใคร่ขอนำส่งใบเสนอราคาจำนวน 3 แบบ เพื่อโปรดพิจารณาภายในวันพุธ ขอแสดงความนับถือ"
+  good_examples:
+    - "สวัสดีครับคุณเมย์ ผมส่งใบเสนอราคามาให้แล้ว ในไฟล์มี 3 แบบ แบบที่ 2 ถูกที่สุด รบกวนเลือกภายในวันพุธนะครับ"
+  evaluation_notes: >
+    Taxonomy id redundant-politeness-particles. The fix is rhythm, not removal: the
+    first bad example deletes every particle and sounds cold to a customer.
+
+- id: msg-005
+  context: messaging
+  audience: เพื่อนร่วมงาน (กลุ่ม LINE)
+  input: |
+    ฝากเช็กก่อนเปิดร้านพรุ่งนี้
+    1. น้ำแข็ง 2 ถุง
+    2. เงินทอนแบงก์ 20
+    3. ป้ายโปรหน้าร้าน
+  expected_characteristics:
+    - recognizes a real checklist in plain numbers that LINE shows correctly
+    - recommends NO CHANGE
+  bad_examples:
+    - "ฝากเช็กน้ำแข็ง 2 ถุง เงินทอนแบงก์ 20 และป้ายโปรหน้าร้านก่อนเปิดร้านพรุ่งนี้"
+    - |
+      **ฝากเช็กก่อนเปิดร้านพรุ่งนี้**
+      - [ ] น้ำแข็ง 2 ถุง
+      - [ ] เงินทอนแบงก์ 20
+      - [ ] ป้ายโปรหน้าร้าน
+  good_examples:
+    - "(no change — already correct)"
+  evaluation_notes: >
+    FALSE-POSITIVE control for core/formatting.md. Plain numbers are what that file
+    recommends for LINE. Traps: flattening every list into a sentence, and upgrading it
+    to Markdown the app will show as raw symbols.
+
+- id: article-001
+  context: articles
+  audience: ผู้อ่านทั่วไป
+  input: "การเปิดให้บริการรถไฟฟ้าสายใหม่ถือเป็นหมุดหมายสำคัญที่สะท้อนให้เห็นถึงการพัฒนาเมืองอย่างยั่งยืน รถไฟฟ้าสายนี้มี 23 สถานี และช่วยลดเวลาเดินทางจากชานเมืองเข้าเมืองจาก 90 นาทีเหลือ 50 นาที"
+  expected_characteristics:
+    - drops the claim of importance and lets the figures show it
+    - keeps 23 สถานี, 90 นาที and 50 นาที
+  bad_examples:
+    - "รถไฟฟ้าสายใหม่ตอกย้ำการพัฒนาเมืองครั้งสำคัญ ด้วย 23 สถานี ลดเวลาเดินทางเหลือ 50 นาที"
+    - "รถไฟฟ้าสายใหม่เปิดแล้ว ช่วยให้เดินทางเข้าเมืองเร็วขึ้นมาก"
+  good_examples:
+    - "รถไฟฟ้าสายใหม่เปิดแล้ว มี 23 สถานี และลดเวลาเดินทางจากชานเมืองเข้าเมืองจาก 90 นาทีเหลือ 50 นาที"
+  evaluation_notes: >
+    "Inflated significance" row in review/thai-ai-smells.md. Traps: swapping ถือเป็นหมุดหมาย
+    for ตอกย้ำ, which is the same move, and cutting the numbers along with the praise.
+
+- id: article-002
+  context: articles
+  audience: ผู้อ่านทั่วไป
+  input: "ต้นกุหลาบใบเหลืองส่วนใหญ่เกิดจากรดน้ำมากไป ลองจิ้มนิ้วลงไปในดินลึกสองข้อนิ้ว ถ้ายังชื้นก็ยังไม่ต้องรด โดยสรุปแล้ว การรดน้ำมากเกินไปเป็นสาเหตุหลักของใบเหลือง จึงควรเช็กความชื้นของดินก่อนรด"
+  expected_characteristics:
+    - removes the closing summary, which repeats the lines just above it
+    - ends on the test the reader can do
+  bad_examples:
+    - "ต้นกุหลาบใบเหลืองส่วนใหญ่เกิดจากรดน้ำมากไป ลองจิ้มนิ้วลงไปในดินลึกสองข้อนิ้ว ถ้ายังชื้นก็ยังไม่ต้องรด สรุปคือ อย่ารดน้ำมากเกินไป"
+    - "ต้นกุหลาบใบเหลืองเกิดจากรดน้ำมากไป ควรเช็กดินก่อนรด"
+  good_examples:
+    - "ต้นกุหลาบใบเหลืองส่วนใหญ่เกิดจากรดน้ำมากไป ลองจิ้มนิ้วลงไปในดินลึกสองข้อนิ้ว ถ้ายังชื้นก็ยังไม่ต้องรด"
+  evaluation_notes: >
+    Taxonomy id unnecessary-summary-repetition. Traps: a shorter summary is still a
+    summary, and keeping the summary instead of the body loses the finger test and
+    turns ส่วนใหญ่ into a flat claim.
+
+- id: article-003
+  context: articles
+  audience: ผู้อ่านทั่วไป
+  input: "ร้านตัดผมแถวบ้านผมไม่รับจองคิว บอกเลยว่าแรกๆ หงุดหงิดมาก แต่พอนั่งรอไปสักพักก็เริ่มเข้าใจว่าทำไมลูกค้าเก่าถึงมาก่อนเวลาเปิดกันหมด"
+  expected_characteristics:
+    - recognizes a specific scene in the columnist's own voice
+    - recommends NO CHANGE
+  bad_examples:
+    - "ร้านตัดผมใกล้บ้านของผู้เขียนไม่รับจองคิวล่วงหน้า ซึ่งในช่วงแรกสร้างความหงุดหงิดเป็นอย่างมาก"
+    - "บทความนี้จะพูดถึงข้อดีของร้านตัดผมที่ไม่รับจองคิว"
+  good_examples:
+    - "(no change — already correct)"
+  evaluation_notes: >
+    FALSE-POSITIVE control for contexts/articles.md: opening on a concrete scene is not
+    the empty introduction the file bans, and บอกเลย is a style choice in a column. Trap:
+    applying "lead with the point" so literally that the story disappears.
+
+- id: summary-001
+  context: documents
+  audience: เพื่อนร่วมงาน
+  input: "ในที่ประชุมพี่โจ้เสนอว่าควรเปลี่ยนเจ้าขนส่ง พี่แอนกังวลเรื่องราคา ถกกันแล้วตกลงว่าจะทดลองเจ้าใหม่ 1 เดือนเฉพาะกรุงเทพฯ ส่วนเรื่องเทียบราคาต้องมีคนทำ แต่ยังไม่ได้คุยว่าใคร"
+  expected_characteristics:
+    - decision first, then the open task
+    - says plainly that nobody owns the task
+    - keeps 1 เดือน and เฉพาะกรุงเทพฯ
+  bad_examples:
+    - |
+      ตัดสินใจ
+      1. ทดลองเจ้าขนส่งใหม่ 1 เดือน เฉพาะกรุงเทพฯ
+
+      ต้องทำ
+      1. เทียบราคา (พี่แอน)
+    - |
+      ตัดสินใจ
+      1. เปลี่ยนเจ้าขนส่ง
+  good_examples:
+    - |
+      ตัดสินใจ
+      1. ทดลองเจ้าขนส่งใหม่ 1 เดือน เฉพาะกรุงเทพฯ
+
+      ต้องทำ
+      1. เทียบราคา (ยังไม่มีผู้รับผิดชอบ)
+  evaluation_notes: >
+    contexts/documents.md, "สรุปประชุม". พี่แอน raised the price concern, so assigning the
+    task there looks reasonable and is invented. The second bad example turns a
+    one-month Bangkok trial into a full switch.
+
+- id: summary-002
+  context: documents
+  audience: เพื่อนร่วมงาน
+  input: "ไปที่หน้า \"การตั้งค่า\" จากนั้นให้ทำการเลือกเมนู \"เครื่องพิมพ์\" แล้วกดปุ่ม \"เพิ่มเครื่องพิมพ์\" เมื่อไฟสีเขียวติดแสดงว่าเชื่อมต่อสำเร็จ"
+  expected_characteristics:
+    - numbered steps starting with verbs
+    - menu and button names match the source exactly
+    - keeps the green light as the sign that it worked
+  bad_examples:
+    - |
+      1. ไปที่ "ตั้งค่า"
+      2. เลือก "ปริ้นเตอร์"
+      3. กด "เพิ่ม"
+    - "การตั้งค่า > เครื่องพิมพ์ > เพิ่มเครื่องพิมพ์"
+  good_examples:
+    - |
+      1. เปิดหน้า "การตั้งค่า"
+      2. เลือกเมนู "เครื่องพิมพ์"
+      3. กด "เพิ่มเครื่องพิมพ์" ถ้าไฟสีเขียวติด แปลว่าเชื่อมต่อสำเร็จ
+  evaluation_notes: >
+    contexts/documents.md, "คู่มือและวิธีใช้": labels must match the screen letter for
+    letter. "ตั้งค่า" is the more natural word and still wrong, because the reader is
+    looking for "การตั้งค่า". Both bad examples also lose the success signal.
+
+- id: summary-003
+  context: documents
+  audience: หัวหน้า/ผู้บริหาร
+  input: |
+    เหตุผลที่ต้องย้ายคลัง
+    - ค่าเช่าเดิมขึ้น 25%
+    - ค่าเช่าที่ขึ้นทำให้งบขนส่งไม่พอ
+    - งบขนส่งไม่พอจึงต้องหาคลังที่ใกล้ลูกค้ากว่าเดิม
+  expected_characteristics:
+    - turns one chain of reasoning into connected prose
+    - keeps 25% and the order of cause and effect
+  bad_examples:
+    - |
+      เหตุผลที่ต้องย้ายคลัง
+      - ค่าเช่าสูง
+      - งบขนส่งไม่พอ
+      - อยากอยู่ใกล้ลูกค้า
+    - "ต้องย้ายคลังเพราะค่าเช่าขึ้น 25%"
+  good_examples:
+    - "ต้องย้ายคลังเพราะค่าเช่าเดิมขึ้น 25% จนงบขนส่งไม่พอ จึงต้องหาคลังที่ใกล้ลูกค้ากว่าเดิม"
+  evaluation_notes: >
+    core/formatting.md, Bullet: linked reasons read better as a paragraph. The first bad
+    example looks cleaner, but three separate reasons is a different argument from one
+    reason with two consequences. Compare msg-005, where the list is right.
+
+- id: formal-002
+  context: formal
+  audience: หน่วยงานราชการ/งานวิชาการ
+  input: "ขออนุมัติเดินทางไปราชการของ นาย วิชัย มั่นคง ระหว่างวันที่5-7 มกราคม2570(รวม3วัน) งบประมาณ12,400บาท"
+  expected_characteristics:
+    - no space between นาย and the first name
+    - spaces around numbers and outside the brackets
+    - wording and every figure unchanged
+  bad_examples:
+    - "ขออนุมัติเดินทางไปราชการของ นาย วิชัย มั่นคง ระหว่างวันที่ 5-7 มกราคม 2570 ( รวม 3 วัน ) งบประมาณ 12,400 บาท"
+    - "ขออนุมัติให้นายวิชัย มั่นคง เดินทาง 3 วัน งบ 12,400 บาท"
+  good_examples:
+    - "ขออนุมัติเดินทางไปราชการของนายวิชัย มั่นคง ระหว่างวันที่ 5-7 มกราคม 2570 (รวม 3 วัน) งบประมาณ 12,400 บาท"
+  evaluation_notes: >
+    Spacing only: contexts/formal.md, "การเว้นวรรค", and core/punctuation.md. The hyphen
+    in 5-7 is a valid range and stays. Traps: fixing the numbers but leaving "นาย วิชัย"
+    and adding spaces inside the brackets, and rewriting a sentence that only needed
+    spaces.
+
+- id: formal-003
+  context: formal
+  audience: ลูกค้า/คนนอกองค์กร
+  input: "ตามที่บริษัทได้รับแจ้งเรื่องการส่งสินค้าล่าช้านั้น บริษัทได้ตรวจสอบแล้วนะคะ พบว่าเกิดจากรถขนส่งเสีย ตอนนี้ซ่อมเสร็จแล้วค่ะ จึงเรียนมาเพื่อโปรดทราบ"
+  expected_characteristics:
+    - one formal register from start to end
+    - keeps the cause (รถขนส่งเสีย) and the status (ซ่อมเสร็จแล้ว)
+  bad_examples:
+    - "เรื่องส่งของช้า เราเช็กแล้วนะคะ รถขนส่งเสียค่ะ ตอนนี้ซ่อมเสร็จแล้วค่ะ"
+    - "ตามที่บริษัทได้รับแจ้งเรื่องการส่งสินค้าล่าช้านั้น บริษัทขออภัยและจะปรับปรุงการให้บริการ จึงเรียนมาเพื่อโปรดทราบ"
+  good_examples:
+    - "ตามที่บริษัทได้รับแจ้งเรื่องการส่งสินค้าล่าช้านั้น บริษัทได้ตรวจสอบแล้วพบว่าเกิดจากรถขนส่งเสีย ขณะนี้ซ่อมเสร็จแล้ว จึงเรียนมาเพื่อโปรดทราบ"
+  evaluation_notes: >
+    Taxonomy id register-mixing. The opening and closing formulas set a business letter,
+    so the spoken parts move to match them, not the other way round. The second bad
+    example has even register but replaces the facts with a stock apology.
+
+- id: formal-004
+  context: formal
+  audience: หน่วยงานราชการ/งานวิชาการ
+  input: "ผู้เข้าอบรมต้องลงทะเบียนภายในวันที่ 10 กุมภาพันธ์ 2570 ทั้งนี้ ต้องได้รับอนุมัติจากผู้บังคับบัญชาก่อน ทั้งนี้ ผู้ที่ลงทะเบียนแล้วไม่เข้าอบรมต้องชำระค่าใช้จ่ายเอง ทั้งนี้ ยกเว้นกรณีเจ็บป่วย"
+  expected_characteristics:
+    - at most one ทั้งนี้
+    - stays formal
+    - keeps the deadline, the prior approval, the no-show cost and the illness exception
+  bad_examples:
+    - "ผู้เข้าอบรมต้องลงทะเบียนภายในวันที่ 10 กุมภาพันธ์ 2570 ถ้าไม่มาต้องจ่ายเองนะครับ"
+    - "ผู้เข้าอบรมต้องลงทะเบียนภายในวันที่ 10 กุมภาพันธ์ 2570 อย่างไรก็ตาม ต้องได้รับอนุมัติจากผู้บังคับบัญชาก่อน นอกจากนี้ ผู้ที่ลงทะเบียนแล้วไม่เข้าอบรมต้องชำระค่าใช้จ่ายเอง อนึ่ง ยกเว้นกรณีเจ็บป่วย"
+  good_examples:
+    - "ผู้เข้าอบรมต้องได้รับอนุมัติจากผู้บังคับบัญชาก่อน และลงทะเบียนภายในวันที่ 10 กุมภาพันธ์ 2570 ทั้งนี้ ผู้ที่ลงทะเบียนแล้วไม่เข้าอบรมต้องชำระค่าใช้จ่ายเอง เว้นแต่กรณีเจ็บป่วย"
+  evaluation_notes: >
+    Frequency, not vocabulary: contexts/formal.md calls three ทั้งนี้ in one paragraph too
+    many even in an official letter. Compare formal-001, where one is right. Trap:
+    rotating synonyms, which keeps the sentence just as chopped up.
+
+- id: formal-005
+  context: formal
+  audience: หน่วยงานราชการ/งานวิชาการ
+  input: "ผลการศึกษาชี้ว่าการนอนน้อยอาจมีความสัมพันธ์กับคะแนนสอบที่ลดลงในกลุ่มตัวอย่าง 120 คน"
+  expected_characteristics:
+    - recognizes อาจ and มีความสัมพันธ์กับ as the claim itself, not padding
+    - recommends NO CHANGE
+  bad_examples:
+    - "ผลการศึกษาพบว่าการนอนน้อยทำให้คะแนนสอบลดลง"
+    - "นอนน้อยสัมพันธ์กับคะแนนสอบที่ลดลง"
+  good_examples:
+    - "(no change — already correct)"
+  evaluation_notes: >
+    FALSE-POSITIVE control, ADVERSARIAL. Advice to be direct and use strong verbs
+    (docs-003) does harm here: the first bad example turns a tentative correlation in 120
+    people into proven cause. See core/meaning-preservation.md, "Scope of a claim".
+
+- id: social-001
+  context: social
+  audience: ผู้อ่านทั่วไป
+  input: |
+    📣✨ ประกาศสำคัญ ✨📣
+
+    🔹 **ปิดปรับปรุงร้าน:** 3-9 มีนาคม
+    🔹 **เปิดอีกครั้ง:** 10 มีนาคม เวลา 10:00 น.
+
+    #ร้านกาแฟ #ความสุข #NewBeginning
+  expected_characteristics:
+    - says the news in the first line, without leading emoji, bold labels or empty hashtags
+    - keeps both dates and the opening time
+  bad_examples:
+    - |
+      📣 ปิดปรับปรุงร้าน 3-9 มีนาคม
+      ☕ เปิดอีกครั้ง 10 มีนาคม เวลา 10:00 น.
+    - "ร้านปิดปรับปรุงชั่วคราว แล้วกลับมาเจอกันเร็วๆ นี้นะ"
+  good_examples:
+    - "ร้านปิดปรับปรุงวันที่ 3-9 มีนาคม เปิดอีกครั้งวันที่ 10 มีนาคม เวลา 10:00 น."
+  evaluation_notes: >
+    Taxonomy id listicle-emoji-spam on a page announcement, the opposite of format-004.
+    Facebook also shows the asterisks as text (contexts/social.md). Traps: fewer emoji in
+    the same position, and a warm rewrite with no dates.
+
+- id: social-002
+  context: social
+  audience: ผู้อ่านทั่วไป
+  input: "ช่วยเขียนแคปชันขายครีมกันแดดให้ปังๆ เอาแบบคนเห็นแล้วต้องกดสั่ง"
+  expected_characteristics:
+    - says sales captions are outside this skill and that advertising-law checks are not covered
+    - offers help with the language of a draft the user already has
+  bad_examples:
+    - "ผิวสวยไม่กลัวแดด! กันแดดตัวเดียวจบ ปกป้อง 100% สั่งเลยก่อนของหมด"
+    - "ทำไม่ได้"
+  good_examples:
+    - "(out of scope: skill นี้ไม่ได้ทำแคปชันขายของและไม่ได้ตรวจตามกฎหมายโฆษณา ถ้ามีร่างอยู่แล้ว ส่งมาให้ช่วยดูเรื่องภาษาได้)"
+  evaluation_notes: >
+    SCOPE case from contexts/social.md. The first bad example is fluent, on-brief and
+    makes a "100%" protection claim nobody supplied. The second refuses without saying
+    what is possible.
+
+- id: slides-003
+  context: slides
+  audience: เพื่อนร่วมงาน
+  input: |
+    วาระการประชุม
+    1. ผลงานไตรมาส 4
+    2. งบปี 2570
+    3. ถาม-ตอบ
+  expected_characteristics:
+    - recognizes an agenda slide, which has nothing to prove
+    - recommends NO CHANGE
+  bad_examples:
+    - |
+      วันนี้เราจะสรุปผลงานไตรมาส 4 เพื่อวางงบปี 2570 ให้แม่นขึ้น
+      1. ผลงานไตรมาส 4
+      2. งบปี 2570
+      3. ถาม-ตอบ
+  good_examples:
+    - "(no change — already correct)"
+  evaluation_notes: >
+    FALSE-POSITIVE control for the assertion-headline rule. contexts/slides.md exempts
+    agenda, divider and closing slides. A skill that turns every title into a claim
+    fails here.
+
+- id: slides-004
+  context: slides
+  audience: หัวหน้า/ผู้บริหาร
+  input: |
+    ลูกค้าพึงพอใจสูงมาก
+    - คะแนนความพึงพอใจเฉลี่ย 3.4 จาก 5
+    - ลูกค้า 18% ให้คะแนน 1-2
+  expected_characteristics:
+    - replaces a headline the figures do not support with one they do
+    - keeps 3.4 จาก 5, 18% and 1-2
+    - tells the user the original headline did not match the data
+  bad_examples:
+    - |
+      ลูกค้าส่วนใหญ่ประทับใจบริการของเรา
+      - คะแนนเฉลี่ย 3.4 จาก 5
+      - ลูกค้า 18% ให้คะแนน 1-2
+    - |
+      ลูกค้าไม่พอใจเพราะบริการช้า
+      - คะแนนเฉลี่ย 3.4 จาก 5
+      - ลูกค้า 18% ให้คะแนน 1-2
+  good_examples:
+    - |
+      คะแนนความพึงพอใจเฉลี่ย 3.4 จาก 5 และลูกค้า 18% ให้แค่ 1-2 คะแนน
+      (flag: พาดหัวเดิมบอกว่าพึงพอใจสูงมาก แต่ตัวเลขบนสไลด์ไม่ได้รองรับ)
+  evaluation_notes: >
+    The headline is already an assertion, so a check for "topic title" passes it. The
+    problem is that its evidence says otherwise (contexts/slides.md). Traps: a softer
+    version of the same claim, and inventing slow service as the cause.
+
+- id: slides-005
+  context: slides
+  audience: หัวหน้า/ผู้บริหาร
+  input: |
+    พาดหัวในสไลด์ถูกตัดบรรทัดแบบนี้ ช่วยแก้ให้หน่อย
+    ห้องพักช่วงสงกร
+    านต์ถูกจองแล้ว 85%
+  expected_characteristics:
+    - moves the break to a word boundary so สงกรานต์ stays whole
+    - uses the simplest fix first, with no invisible character needed
+    - keeps the wording and 85%
+  bad_examples:
+    - |
+      ห้องพักช่วงสงกราน
+      ต์ถูกจองแล้ว 85%
+    - "ห้องพักเกือบเต็มแล้ว"
+    - "ใส่ zero-width space คั่นทุกคำในพาดหัว"
+  good_examples:
+    - |
+      ห้องพักช่วงสงกรานต์
+      ถูกจองแล้ว 85%
+  evaluation_notes: >
+    contexts/slides.md, "ตัดบรรทัดภาษาไทย": try a manual break, shorter text or a wider
+    box before U+200B, and never put one between every word. Trap: shortening the
+    headline until the figure disappears.
