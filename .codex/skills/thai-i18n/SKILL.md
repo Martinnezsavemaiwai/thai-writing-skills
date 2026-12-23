@@ -13,11 +13,11 @@ metadata:
 
 # Thai i18n: ภาษาไทยในโค้ดให้ถูกต้อง
 
-skill นี้คนละเรื่องกับ [thai-product-writer](../thai-product-writer/SKILL.md) — นั่นคือการเขียนคำโฆษณา/คำบรรยายสินค้าให้อ่านเป็นธรรมชาติ ส่วนนี้คือการจัดการ**ข้อความภาษาไทยในซอฟต์แวร์**: slug, การตัดคำ, วันที่, การเรียงลำดับ ปัญหาที่นี่เป็นปัญหาทางเทคนิค ไม่ใช่ปัญหาเรื่องน้ำเสียง
+skill นี้คนละเรื่องกับ [thai-product-writer](../thai-product-writer/SKILL.md) ซึ่งใช้เขียนและแก้ข้อความในซอฟต์แวร์ เช่น UX copy, commit และเอกสารเทคนิค ให้อ่านเป็นธรรมชาติ ส่วนนี้คือการจัดการ**ข้อความภาษาไทยในซอฟต์แวร์**: slug, การตัดคำ, วันที่, การเรียงลำดับ ปัญหาที่นี่เป็นปัญหาทางเทคนิค ไม่ใช่ปัญหาเรื่องน้ำเสียง
 
 ## 1. แปลงชื่อไทยเป็น slug/URL (RTGS transliteration)
 
-**ปัญหา:** อยากได้ URL ภาษาอังกฤษจากชื่อสินค้า/หัวข้อภาษาไทย (เช่น `/products/serum-bamrung-phiw` แทน `/products/เซรั่มบำรุงผิว`)
+**ปัญหา:** อยากได้ URL ภาษาอังกฤษจากชื่อสินค้า/หัวข้อภาษาไทย (เช่น `/products/serum-bamrung-phio` แทน `/products/เซรั่มบำรุงผิว`)
 
 **สิ่งที่ต้องรู้ก่อนทำ:**
 - มาตรฐานทางการคือ **RTGS (Royal Thai General System of Transcription)** — ไม่มีวรรณยุกต์ ไม่มีสระยาว/สั้นแยกชัดเจนเสมอไป และ**ถอดกลับเป็นภาษาไทยแบบเป๊ะไม่ได้** (คำไทยหลายคำสะกดต่างกันแต่ถอดเป็น RTGS แบบเดียวกัน) เพราะฉะนั้นอย่าคาดหวังว่าจะ round-trip กลับเป็นไทยได้จาก slug
@@ -39,7 +39,7 @@ skill นี้คนละเรื่องกับ [thai-product-writer](../
 
 **Search/tokenization:** การ index ค้นหาแบบ split ด้วย whitespace จะไม่แยกคำไทยเลย (ทั้งประโยคกลายเป็น token เดียว) ทำให้ค้นหาบางส่วนของคำไม่เจอ
 - ใช้ dictionary-based word segmenter: ฝั่ง Python ใช้ **PyThaiNLP**, ฝั่ง JavaScript/เบราว์เซอร์ใช้ **`Intl.Segmenter('th', { granularity: 'word' })`** (รองรับใน engine สมัยใหม่ ตรวจ compatibility ก่อนใช้ใน production)
-- Elasticsearch/OpenSearch มี Thai analyzer ในตัว (ใช้ ICU + dictionary) เปิดใช้แทนการเขียน tokenizer เอง
+- Elasticsearch/OpenSearch มี `thai` analyzer ในตัว เปิดใช้แทนการเขียน tokenizer เอง ตัวนี้ตัดคำด้วย `BreakIterator` ของ Java ไม่ใช่ ICU ถ้าข้อความมีหลายภาษาปนกัน เอกสารของ Elasticsearch แนะนำ `icu_tokenizer` ซึ่งต้องติดตั้งปลั๊กอิน `analysis-icu` เพิ่ม ([Thai tokenizer](https://www.elastic.co/guide/en/elasticsearch/reference/8.17/analysis-thai-tokenizer.html))
 - PostgreSQL full-text search (`tsvector`) ไม่มี Thai dictionary ในตัว ต้อง segment คำก่อนแล้วค่อยส่งเข้า `to_tsvector('simple', ...)` หรือใช้ extension เพิ่ม
 
 ## 3. วันที่ พ.ศ./ค.ศ. และเลขไทย (CLDR)
@@ -48,6 +48,7 @@ skill นี้คนละเรื่องกับ [thai-product-writer](../
 
 **วิธีทำให้ถูกต้อง:** ใช้ locale extension ของ CLDR แทนการบวกลบเลขเอง:
 - `Intl.DateTimeFormat('th-TH-u-ca-buddhist', {...}).format(date)` ใน JavaScript จะคืนปี พ.ศ. ให้อัตโนมัติ
+- **`th-TH` เฉยๆ ก็ได้ปี พ.ศ. แล้ว** เพราะปฏิทินเริ่มต้นของ locale นี้คือ buddhist เช่น `new Date(2026, 0, 5).toLocaleDateString('th-TH')` ได้ `5/1/2569` ถ้าต้องการข้อความไทยแต่เป็นปี ค.ศ. ต้องระบุ `th-TH-u-ca-gregory` เอง
 - **บั๊กที่พบบ่อย:** เอา `date.getFullYear()` (ซึ่งเป็น ค.ศ. เสมอ) ไป `+ 543` เองทั้งที่ format ด้วย `u-ca-buddhist` ไปแล้ว ทำให้ได้ปีเพี้ยนไปสองเท่า (บวกซ้ำ) ให้เลือกทางใดทางหนึ่ง ไม่ใช้ทั้งสองพร้อมกัน
 - เลขไทย (๐-๙, locale extension `nu-thai`) มีอยู่จริงใน Unicode แต่ UI จริงแทบไม่มีใครใช้ (คนไทยอ่านเลขอารบิกกันปกติ) อย่าเปิด `nu-thai` เองโดยไม่มีคนขอ
 
