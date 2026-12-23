@@ -93,7 +93,7 @@ if (!order) return null;
 if (!order) return null;
 ```
 
-ถ้าโค้ดอ่านเข้าใจได้เองอยู่แล้วโดยไม่ต้องมี comment เลย ให้**เสนอลบ comment** แทนการเขียนใหม่ ดูรายละเอียดเพิ่มใน [contexts/code-comments.md](contexts/code-comments.md) (ถ้างานคือ "ทำความสะอาด comment ภาษาอังกฤษที่ AI เขียน" ไม่เกี่ยวกับภาษาไทย ให้ใช้ skill `code-comment-humanizer` แทน)
+ถ้าโค้ดอ่านเข้าใจได้เองอยู่แล้วโดยไม่ต้องมี comment เลย ให้**เสนอลบ comment** แทนการเขียนใหม่ ดูรายละเอียดเพิ่มใน [contexts/code-comments.md](contexts/code-comments.md) ส่วนการเกลา comment ภาษาอังกฤษไม่อยู่ใน scope ของ skill นี้
 
 ## กติกาการออกแบบที่ต้องยึด
 

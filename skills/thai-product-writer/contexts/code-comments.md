@@ -8,7 +8,7 @@ must_preserve: the actual technical reason/constraint being documented
 common_mistakes: over_explanation, unnecessary_subject_insertion, redundant_verb_construction
 ```
 
-If the task is cleaning up **English** AI-generated comments, use the `code-comment-humanizer` skill instead. This file is specifically about the Thai-language layer on top of that same underlying principle.
+Cleaning up **English** comments is out of scope for this skill. The why-not-what rule below applies in any language; this file covers the Thai-language layer on top of it.
 
 ## The governing rule: why, not what
 
