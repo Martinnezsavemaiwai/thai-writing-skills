@@ -951,7 +951,7 @@ human_validated: false
   context: notifications
   audience: End User
   input: "เราส่งข้อความนี้เพื่อแจ้งให้คุณทราบว่าพัสดุของคุณได้ถูกจัดส่งออกจากคลังสินค้าเรียบร้อยแล้วในวันนี้"
-  better_output: "พัสดุของคุณจัดส่งแล้ว ถึงภายในวันนี้"
+  better_output: "พัสดุของคุณออกจากคลังแล้ววันนี้"
   problem: Meta-explaining why the notification exists wastes the one line a push notification gets read for.
   principles: [contexts/notifications.md]
   failure_modes: [over-explanation]

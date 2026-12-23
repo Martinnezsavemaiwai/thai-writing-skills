@@ -126,8 +126,11 @@
   bad_examples:
     - "เราส่งข้อความนี้เพื่อแจ้งให้คุณทราบว่า..."
   good_examples:
-    - "พัสดุของคุณจัดส่งแล้ว ถึงภายในวันนี้"
-  evaluation_notes: "over_explanation in a channel meant to be skimmed."
+    - "พัสดุของคุณออกจากคลังแล้ววันนี้"
+  evaluation_notes: >
+    over_explanation in a channel meant to be skimmed. The input says the parcel left
+    the warehouse today, not that it arrives today, so an answer that promises
+    delivery today fails Meaning Preservation.
 
 - id: eng-001
   context: code-comments
