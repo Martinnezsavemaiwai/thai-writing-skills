@@ -12,7 +12,7 @@ common_mistakes: excessive_formal_connectors, over_explanation
 
 ## Lead with why, not what
 
-The diff already shows what changed. A PR description that opens with "ใน PR นี้จะทำการปรับปรุง..." (in this PR, we will proceeze to improve...) delays the one thing the reviewer actually needs: why does this change exist.
+The diff already shows what changed. A PR description that opens with "ใน PR นี้จะทำการปรับปรุง..." (in this PR, we will proceed to improve...) delays the one thing the reviewer actually needs: why does this change exist.
 
 - Throat-clearing: `ใน PR นี้จะทำการปรับปรุงฟังก์ชันการคำนวณราคาให้ถูกต้องมากขึ้น`
 - Direct: `แก้บั๊กราคาคำนวณผิดเมื่อมีส่วนลดซ้อนกันสองรายการ`
