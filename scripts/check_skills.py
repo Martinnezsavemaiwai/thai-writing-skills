@@ -6,14 +6,15 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-CLAUDE = ROOT / ".claude/skills"
-CODEX = ROOT / ".codex/skills"
+SKILLS = ROOT / "skills"
 NO_DASH_SKILLS = ["thai-writer", "thai-product-writer"]
 CASE_FIELDS = {"id", "context", "audience", "input", "expected_characteristics",
                "bad_examples", "good_examples", "evaluation_notes"}
 FENCE = re.compile(r"```.*?```", re.S)
 INLINE = re.compile(r"`[^`\n]*`")
 MD_LINK = re.compile(r"\]\(([^)\s]+)\)")
+REPO_URL = re.compile(
+    r"https://github\.com/Martinnezsavemaiwai/thai-writing-skills/(?:blob|tree)/main/([^\s`)#]+)")
 TICK_PATH = re.compile(r"`(\.\.?/[^`\s]+?\.(?:md|yaml))`")
 SKIP_DIRS = {".git", "node_modules", ".superpowers"}
 
@@ -34,7 +35,7 @@ def md_files():
 
 def check_dashes(errors):
     for skill in NO_DASH_SKILLS:
-        base = CLAUDE / skill
+        base = SKILLS / skill
         if not base.is_dir():
             errors.append(f"{base.relative_to(ROOT)}: skill missing")
             continue
@@ -55,23 +56,16 @@ def check_links(errors):
             path = t.split("#")[0]
             if path and not (f.parent / path).exists():
                 errors.append(f"{f.relative_to(ROOT)}: broken link {t}")
-
-
-def check_mirror(errors):
-    for skill in sorted(p.name for p in CLAUDE.iterdir() if p.is_dir()):
-        a, b = CLAUDE / skill, CODEX / skill
-        fa = {p.relative_to(a) for p in a.rglob("*") if p.is_file()}
-        fb = {p.relative_to(b) for p in b.rglob("*") if p.is_file()} if b.is_dir() else set()
-        for rel in sorted(fa ^ fb):
-            errors.append(f"mirror: {skill}/{rel.as_posix()} only on one side")
-        for rel in sorted(fa & fb):
-            if (a / rel).read_bytes() != (b / rel).read_bytes():
-                errors.append(f"mirror: {skill}/{rel.as_posix()} differs")
+            elif path and SKILLS in f.parents and SKILLS not in (f.parent / path).resolve().parents:
+                errors.append(f"{f.relative_to(ROOT)}: {t} leaves skills/, breaks once installed")
+        for path in REPO_URL.findall(text):
+            if not (ROOT / path).exists():
+                errors.append(f"{f.relative_to(ROOT)}: repo URL points to missing {path}")
 
 
 def check_cases(errors):
     cases = yaml.safe_load((ROOT / "benchmark/cases.yaml").read_text(encoding="utf-8"))
-    contexts = {p.stem for p in CLAUDE.glob("*/contexts/*.md")}
+    contexts = {p.stem for p in SKILLS.glob("*/contexts/*.md")}
     seen = set()
     for c in cases:
         cid = c.get("id", "?")
@@ -88,7 +82,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
     errors = []
-    for check in (check_dashes, check_links, check_mirror, check_cases):
+    for check in (check_dashes, check_links, check_cases):
         check(errors)
     print("\n".join(errors) or "all checks passed")
     print(f"{len(errors)} problem(s)", file=sys.stderr)

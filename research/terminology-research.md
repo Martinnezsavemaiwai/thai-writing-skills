@@ -29,7 +29,7 @@ notes: >
 Design choices, all **[Project decision]** unless noted:
 
 - `thai.avoid` exists to record near-synonyms the team has already considered and rejected, not to become a general blacklist — it is scoped to one `term` entry, so rejecting "คำสั่งซื้อ" for `order` says nothing about that word elsewhere.
-- `contexts` lets the same English term resolve differently depending on where it appears (a term can be "Order" in customer support chat but need a different, more formal rendering in a legal/receipt context) — see [example glossary](../.claude/skills/thai-product-writer/terminology/glossary.example.yaml) for a worked case.
+- `contexts` lets the same English term resolve differently depending on where it appears (a term can be "Order" in customer support chat but need a different, more formal rendering in a legal/receipt context) — see [example glossary](../skills/thai-product-writer/terminology/glossary.example.yaml) for a worked case.
 - No `alternatives` field for the English side was added beyond `preferred` — **[Open question]**: whether English source terms need their own synonym-avoidance list (mirroring `thai.avoid`) wasn't resolved; deferred until a real project shows the need (YAGNI).
 
 ## Illustrative entries (not prescriptive — every product decides its own)

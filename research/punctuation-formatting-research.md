@@ -1,6 +1,6 @@
 # Punctuation and Formatting Research
 
-Scope: แหล่งที่มาของกฎเรื่องเครื่องหมายวรรคตอน การเว้นวรรค การจัดรูปแบบ สไลด์ และการตัดบรรทัดภาษาไทยใน `thai-writer` (`.claude/skills/thai-writer/core/punctuation.md`, `core/formatting.md`, `contexts/slides.md`, `review/thai-ai-smells.md`) รวมถึง 8 pattern ด้านเครื่องหมาย รูปแบบ และสำนวนแชทบอทใน `review/thai-ai-smells.md`
+Scope: แหล่งที่มาของกฎเรื่องเครื่องหมายวรรคตอน การเว้นวรรค การจัดรูปแบบ สไลด์ และการตัดบรรทัดภาษาไทยใน `thai-writer` (`skills/thai-writer/core/punctuation.md`, `core/formatting.md`, `contexts/slides.md`, `review/thai-ai-smells.md`) รวมถึง 8 pattern ด้านเครื่องหมาย รูปแบบ และสำนวนแชทบอทใน `review/thai-ai-smells.md`
 
 Tags: `[Source-backed]` อ้างได้ตามแหล่งที่ระบุ `[Observed]` เห็นในการใช้งานจริงแต่ไม่ใช่เอกสารทางการ `[Project decision]` โปรเจกต์เลือกเอง `[Open question]` ยังตอบไม่ได้ `[Hypothesis]` เหตุผลที่สมเหตุสมผลแต่ยังไม่ได้ตรวจ
 

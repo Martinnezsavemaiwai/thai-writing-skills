@@ -8,7 +8,7 @@
 
 **"Product" คือ Software Product ไม่ใช่สินค้าขายของออนไลน์** skill `thai-product-writer` ไม่ครอบคลุมคำโฆษณา คำบรรยายสินค้า แคปชันขายของ (Shopee/Lazada/TikTok Shop/Facebook/IG) framework การตลาด (FAB/AIDA/PAS) หรือการเช็กกฎหมายโฆษณาไทย (อย./สคบ.) งานเหล่านั้นเป็นคนละโดเมน
 
-ใช้ได้ทั้ง [Claude Code](https://claude.com/claude-code) และ [Codex CLI](https://github.com/openai/codex) เพราะเขียนตาม [Agent Skills spec](https://github.com/anthropics/skills) เดียวกัน
+ใช้ได้กับ agent ที่รองรับ [Agent Skills spec](https://github.com/anthropics/skills) เช่น [Claude Code](https://claude.com/claude-code), [Codex CLI](https://github.com/openai/codex), Gemini CLI และ OpenCode
 
 ## ครอบคลุมอะไรบ้าง
 
@@ -33,50 +33,51 @@ Context-first คือตัดสินใจเรื่อง context แล
 ## โครงสร้างโปรเจกต์
 
 ```
-.claude/skills/thai-writer/           skill ภาษาไทยทุกงาน (SKILL.md + core/ + contexts/ + review/ + examples/)
-.claude/skills/thai-product-writer/   ส่วนเสริมงานซอฟต์แวร์ (SKILL.md + audiences.md + contexts/ + terminology/ + examples/)
-.codex/skills/                        mirror ของทั้งสอง skill สำหรับ Codex CLI
-research/                             งานวิจัยที่ skill อิงอยู่ ทุก claim แท็ก source-backed/observed/decision/open-question
-benchmark/                            evaluation rubric (7 มิติ) + case ตั้งต้น (ดูเป้าหมาย 100 case ในไฟล์)
-scripts/check_skills.py               ตัวตรวจโครงสร้าง skill และลิงก์ในไฟล์
+skills/thai-writer/           skill ภาษาไทยทุกงาน (SKILL.md + core/ + contexts/ + review/ + examples/)
+skills/thai-product-writer/   ส่วนเสริมงานซอฟต์แวร์ (SKILL.md + audiences.md + contexts/ + terminology/ + examples/)
+skills/thai-i18n/             skill ภาษาไทยในโค้ด (SKILL.md ไฟล์เดียว)
+research/                     งานวิจัยที่ skill อิงอยู่ ทุก claim แท็ก source-backed/observed/decision/open-question
+benchmark/                    evaluation rubric (7 มิติ) + case ตั้งต้น (ดูเป้าหมาย 100 case ในไฟล์)
+scripts/check_skills.py       ตัวตรวจโครงสร้าง skill และลิงก์ในไฟล์
 ```
 
-รายละเอียดไฟล์ในสกิลดูที่ [`.claude/skills/thai-writer/SKILL.md`](.claude/skills/thai-writer/SKILL.md) และ [`.claude/skills/thai-product-writer/SKILL.md`](.claude/skills/thai-product-writer/SKILL.md) งานวิจัยพื้นฐานดูที่ [`research/README.md`](research/README.md)
+รายละเอียดไฟล์ในสกิลดูที่ [`skills/thai-writer/SKILL.md`](skills/thai-writer/SKILL.md) และ [`skills/thai-product-writer/SKILL.md`](skills/thai-product-writer/SKILL.md) งานวิจัยพื้นฐานดูที่ [`research/README.md`](research/README.md)
 
-### [`thai-i18n`](.claude/skills/thai-i18n/SKILL.md)
+### [`thai-i18n`](skills/thai-i18n/SKILL.md)
 
 คนละเรื่อง นี่คือปัญหาภาษาไทย**ในโค้ดเชิงเทคนิค** (slug/URL แบบ RTGS, ตัดคำสำหรับ line-wrap/search, วันที่ พ.ศ./ค.ศ. ตาม CLDR, sort) ไม่ใช่การเขียนข้อความ ไม่ใช่ core ของ `thai-product-writer`
 
 ## ติดตั้ง
 
-Clone repo ก่อน
+ใช้ CLI [`skills`](https://github.com/vercel-labs/skills) (ต้องมี Node.js 22.20 ขึ้นไป) รันในโปรเจกต์ที่จะใช้ แล้วเลือก skill และ agent ที่ต้องการ
+
+```bash
+npx skills add Martinnezsavemaiwai/thai-writing-skills
+```
+
+ใส่ `-g` ถ้าอยากใช้ได้ทุกโปรเจกต์ หรือระบุ agent เองด้วย `-a` เช่น `-a claude-code -a codex`
+
+**สำคัญ:** `thai-product-writer` อ้างไฟล์ของ `thai-writer` ผ่าน path แบบ `../thai-writer/` ต้องติดตั้งทั้งสองตัวไว้ในโฟลเดอร์ skill เดียวกันเสมอ
+
+### ติดตั้งเอง
+
+ถ้าไม่มี Node ให้ clone repo แล้วคัดลอกโฟลเดอร์ใน `skills/` ไปไว้ในที่ที่ agent อ่าน
+
+| Agent | ใช้ได้ทุกโปรเจกต์ | เฉพาะโปรเจกต์ |
+|---|---|---|
+| Claude Code | `~/.claude/skills/` | `.claude/skills/` |
+| Codex, Gemini CLI, OpenCode | `~/.agents/skills/` | `.agents/skills/` |
+
+ตัวอย่างสำหรับ Claude Code
 
 ```bash
 git clone https://github.com/Martinnezsavemaiwai/thai-writing-skills.git
 cd thai-writing-skills
-```
-
-### Claude Code
-
-คัดลอก skill ไปไว้ในโฟลเดอร์ skill ส่วนตัว แล้วใช้ได้ทุกโปรเจกต์
-
-```bash
 mkdir -p ~/.claude/skills
-cp -r .claude/skills/thai-writer .claude/skills/thai-product-writer .claude/skills/thai-i18n ~/.claude/skills/
+cp -r skills/* ~/.claude/skills/
 ```
 
-ถ้าอยากใช้เฉพาะโปรเจกต์เดียว ให้คัดลอกไปที่ `.claude/skills/` ของโปรเจกต์นั้นแทน
-
-### Codex CLI
-
-```bash
-mkdir -p ~/.codex/skills
-cp -r .codex/skills/thai-writer .codex/skills/thai-product-writer .codex/skills/thai-i18n ~/.codex/skills/
-```
-
-**สำคัญ:** `thai-product-writer` อ้างไฟล์ของ `thai-writer` ผ่าน path แบบ `../thai-writer/` สองโฟลเดอร์นี้จึงต้องอยู่ในโฟลเดอร์ skill เดียวกันเสมอ
-
-บน Windows ใช้คำสั่งข้างบนใน Git Bash ได้เลย
+บน Windows ใช้คำสั่งข้างบนใน Git Bash ได้เลย agent ตัวอื่นให้ดูโฟลเดอร์จากเอกสารของ agent นั้น
 
 ## ตรวจ repo
 

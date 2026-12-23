@@ -1,6 +1,6 @@
 # Research Index
 
-This directory backs `thai-product-writer` (`.claude/skills/thai-product-writer/`) and, for punctuation and formatting, `thai-writer` (`.claude/skills/thai-writer/`). It exists so the skill's rules are traceable to a source, an observed pattern, a deliberate project decision, or a flagged open question — never presented as settled fact when it isn't. See each file's own tagging legend (`[Source-backed principle]` / `[Observed pattern]` / `[Project decision]` / `[Open question]`).
+This directory backs `thai-product-writer` (`skills/thai-product-writer/`) and, for punctuation and formatting, `thai-writer` (`skills/thai-writer/`). It exists so the skill's rules are traceable to a source, an observed pattern, a deliberate project decision, or a flagged open question — never presented as settled fact when it isn't. See each file's own tagging legend (`[Source-backed principle]` / `[Observed pattern]` / `[Project decision]` / `[Open question]`).
 
 ## Files
 
@@ -26,7 +26,7 @@ The 7-way problem split (`natural-thai` / `translation` / `ux-writing` / `techni
 
 ## Context model (Phase 5)
 
-Each file in `../.claude/skills/thai-product-writer/contexts/` opens with this header before the guidance body:
+Each file in `../skills/thai-product-writer/contexts/` opens with this header before the guidance body:
 
 ```yaml
 context: <name>
@@ -42,7 +42,7 @@ Adopted contexts: UX/UI copy (buttons, labels, forms, validation, empty states, 
 
 ## Audience model (Phase 6)
 
-Audiences: End User, Customer, Developer, QA, Product Manager, Designer, Stakeholder, Executive, Internal Team. None of these maps 1:1 to a formality level — "professional" does not mean "formal" (an internal Slack message to a PM is professional and casual at once). Tone is a separate spectrum crossed against audience + context: Formal, Professional, Neutral, Conversational, Friendly, Technical, Executive. Full treatment in `../.claude/skills/thai-writer/core/tone.md`.
+Audiences: End User, Customer, Developer, QA, Product Manager, Designer, Stakeholder, Executive, Internal Team. None of these maps 1:1 to a formality level — "professional" does not mean "formal" (an internal Slack message to a PM is professional and casual at once). Tone is a separate spectrum crossed against audience + context: Formal, Professional, Neutral, Conversational, Friendly, Technical, Executive. Full treatment in `../skills/thai-writer/core/tone.md`.
 
 ## Register model (Evidence Hardening pass)
 
@@ -50,7 +50,7 @@ Audiences: End User, Customer, Developer, QA, Product Manager, Designer, Stakeho
 
 ## Terminology model (Phase 7)
 
-See `terminology-research.md` for the research and `../.claude/skills/thai-product-writer/terminology/terminology.md` for the applied schema and `glossary.example.yaml` for a worked example.
+See `terminology-research.md` for the research and `../skills/thai-product-writer/terminology/terminology.md` for the applied schema and `glossary.example.yaml` for a worked example.
 
 ## Architecture decision (Phase 12)
 

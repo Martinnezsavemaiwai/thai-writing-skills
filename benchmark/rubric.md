@@ -18,7 +18,7 @@ Seven dimensions, each scored 1-5. This supersedes the original 6-dimension sket
 
 - A perfect score requires the piece to have gone through the actual pipeline (Meaning → Context → Audience → Terminology → Tone → Natural Thai → AI-Smell Review), not just landed on natural-sounding phrasing by chance.
 - Terminology Consistency requires a stated project glossary to score against; without one, score N/A and note it rather than guessing an arbitrary target term.
-- AI-Smell scoring should reference `../.claude/skills/thai-writer/review/thai-ai-smells.md`'s `when_it_is_valid` column for every flagged pattern — a flag without a checked "when it's fine" test is itself a rubric violation.
+- AI-Smell scoring should reference `../skills/thai-writer/review/thai-ai-smells.md`'s `when_it_is_valid` column for every flagged pattern — a flag without a checked "when it's fine" test is itself a rubric violation.
 
 ## What the benchmark's trap/control cases specifically stress-test
 

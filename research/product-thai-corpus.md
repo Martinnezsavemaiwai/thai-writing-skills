@@ -1,6 +1,6 @@
 # Product Thai Corpus
 
-**Status: model-generated, not yet human-validated.** Per `native-speaker-validation.md`, nothing in this file has gone through the review methodology designed there — zero reviewers, zero scores. `human_validated: false` on every single entry, no exceptions. Treat every entry as a draft hypothesis about what better Thai looks like in context, not a verified example. This file is distinct from `benchmark/cases.yaml`: the benchmark grades whether a rewrite passes/fails specific dimensions; this corpus is a teaching/reference set of realistic input→output pairs with reasoning, meant to illustrate the principles in `../.claude/skills/thai-product-writer/` at volume.
+**Status: model-generated, not yet human-validated.** Per `native-speaker-validation.md`, nothing in this file has gone through the review methodology designed there — zero reviewers, zero scores. `human_validated: false` on every single entry, no exceptions. Treat every entry as a draft hypothesis about what better Thai looks like in context, not a verified example. This file is distinct from `benchmark/cases.yaml`: the benchmark grades whether a rewrite passes/fails specific dimensions; this corpus is a teaching/reference set of realistic input→output pairs with reasoning, meant to illustrate the principles in `../skills/thai-product-writer/` at volume.
 
 150 cases (Evidence Hardening pass — expanded from 100, schema hardened). Distribution:
 

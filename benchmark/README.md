@@ -9,7 +9,7 @@ Evaluates whether `thai-writer` and `thai-product-writer` actually improve Thai 
 
 ## `NO_CHANGE` is a first-class, correct output
 
-A case's `good_examples` sometimes equals its `input` verbatim, or is explicitly noted as "(no change — already correct)." **This is not a missing test case — it's the point.** A skill that always finds something to rewrite fails these cases regardless of how good its rewrites are elsewhere. See `control-001`, `control-002`, `biz-004`, `biz-015`, `doc-010`, `doc-014`, `punct-005`, `punct-006`, `format-004`, `formal-001` (control cases in the corpus and benchmark) and `../.claude/skills/thai-writer/core/anti-ai.md`.
+A case's `good_examples` sometimes equals its `input` verbatim, or is explicitly noted as "(no change — already correct)." **This is not a missing test case — it's the point.** A skill that always finds something to rewrite fails these cases regardless of how good its rewrites are elsewhere. See `control-001`, `control-002`, `biz-004`, `biz-015`, `doc-010`, `doc-014`, `punct-005`, `punct-006`, `format-004`, `formal-001` (control cases in the corpus and benchmark) and `../skills/thai-writer/core/anti-ai.md`.
 
 ## What the adversarial cases test
 
@@ -36,7 +36,7 @@ Every case here is model-constructed and reasoned, not yet reviewed by a native 
 
 ## Adding a case
 
-1. Pick the `context` it belongs to and check that context's file for what "correct" means there: `../.claude/skills/thai-writer/contexts/` for general writing, `../.claude/skills/thai-product-writer/contexts/` for software-product text.
+1. Pick the `context` it belongs to and check that context's file for what "correct" means there: `../skills/thai-writer/contexts/` for general writing, `../skills/thai-product-writer/contexts/` for software-product text.
 2. Write `evaluation_notes` explaining *what specifically* the case tests — a case with no clear failure mode it's checking for is padding, not coverage (see section 9 of the Evidence Hardening research phase: "do not merely increase the number of cases").
 3. If the case is adversarial (testing a decision, not just a rewrite), say so explicitly in `evaluation_notes` and add a row to the table above.
 4. Cross-check against `../research/thai-ai-smell-taxonomy.md` if the case involves a specific pattern — cite the pattern `id`.
