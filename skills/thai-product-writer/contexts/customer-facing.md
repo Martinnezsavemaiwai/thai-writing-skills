@@ -14,6 +14,18 @@ This is distinct from `ux-writing.md`: that's text embedded in the product's own
 
 State the resolution/next step clearly, don't bury it under apology or formal preamble. Match the customer's register somewhat: a casual question doesn't need a maximally formal reply, and a frustrated/urgent message doesn't need excessive cheerfulness.
 
+When something went wrong, the customer is looking for what happened and when it will be fixed. Order the reply that way:
+
+1. Greeting
+2. What happened, and what has been done about it
+3. When it will be resolved, or the next step
+4. One apology, in everyday words, naming the actual problem from the source
+
+- Apology first: `ต้องกราบขออภัยเป็นอย่างสูงในความไม่สะดวกที่เกิดขึ้นค่ะ ทางเราตรวจสอบแล้วพบว่ายอดเงินถูกตัดซ้ำ จะคืนให้ภายใน 5 วันทำการค่ะ`
+- Answer first: `ตรวจสอบแล้วพบว่ายอดเงินถูกตัดซ้ำค่ะ เราจะคืนให้ภายใน 5 วันทำการ ขออภัยที่ตัดเงินซ้ำนะคะ`
+
+A reply that opens with one short clause such as `ขออภัยด้วยนะคะ` and goes straight to the facts already works. Leave its order alone.
+
 ## Help center articles
 
 Same clarity/conciseness rules as documentation (`documentation.md`), but written for a non-technical reader. Avoid internal/technical terminology the customer wouldn't recognize; translate it to what the customer actually sees in the product (use the product's terminology glossary, `../terminology/terminology.md`, not internal engineering names).
