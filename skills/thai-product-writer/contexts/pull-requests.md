@@ -17,6 +17,13 @@ The diff already shows what changed. A PR description that opens with "ใน PR
 - Throat-clearing: `ใน PR นี้จะทำการปรับปรุงฟังก์ชันการคำนวณราคาให้ถูกต้องมากขึ้น`
 - Direct: `แก้บั๊กราคาคำนวณผิดเมื่อมีส่วนลดซ้อนกันสองรายการ`
 
+Cutting the throat-clearing isn't enough if the problem still comes last. Thai PR text often hides it after `จากเดิมที่...` or `เพื่อแก้ปัญหา...`. Move it to the front, then say what the PR does about it.
+
+- Problem last: `หน้ารายการสั่งซื้อจำตัวกรองล่าสุดได้ จากเดิมที่ต้องเลือกใหม่ทุกครั้งที่กลับมา`
+- Problem first: `กลับมาหน้ารายการสั่งซื้อแล้วต้องเลือกตัวกรองใหม่ทุกครั้ง PR นี้ทำให้หน้านี้จำตัวกรองล่าสุดไว้`
+
+If the source gives no reason at all, ask for it instead of inventing one.
+
 ## Structure that serves the reviewer
 
 - **Why**: the problem or goal, one or two sentences
