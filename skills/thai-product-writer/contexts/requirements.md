@@ -25,6 +25,23 @@ When ผู้ใช้พยายามเข้าสู่ระบบ
 Then ระบบแสดงข้อความให้ยืนยันอีเมลก่อน
 ```
 
+### When the source names a situation but not what the system does
+
+`จัดการอย่างเหมาะสม` or `รองรับกรณีนี้ด้วย` gives a trigger and no outcome, so better wording can't make it testable. The answer has two parts, both in the same reply:
+
+1. The question: what should the system do in this situation?
+2. A complete Given/When/Then draft. `Given` and `When` come from the source. `Then` is one plausible behavior, labeled as an assumption to confirm.
+
+For `ระบบต้องรองรับกรณีที่ลูกค้าชำระเงินไม่ทันเวลาอย่างเหมาะสม`, the draft would be:
+
+```
+Given ลูกค้ามีคำสั่งซื้อที่ยังไม่ชำระเงิน
+When เลยกำหนดเวลาชำระเงิน
+Then ระบบยกเลิกคำสั่งซื้อและแจ้งลูกค้า  (สมมติไว้ก่อน ต้องยืนยัน)
+```
+
+If what's missing is a number (how fast, how many, how long), put a slot such as `{จำนวนวินาที}` in the draft instead of a value.
+
 ## Business rules: state the rule, separate the rationale
 
 A rule should be a single unambiguous conditional. Don't fold the reason into the same sentence as the rule. The rule needs to stay stable and grep-able even if the justification changes later.
