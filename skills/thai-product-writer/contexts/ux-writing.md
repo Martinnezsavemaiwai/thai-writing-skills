@@ -35,6 +35,16 @@ For security/fraud-severity errors, formality and particle use can drop toward s
 
 Neither "always terse" nor "always maximally helpful" is correct, since both are context-blind defaults. Don't style a routine, non-critical notice (an empty state, a low-stakes heads-up) with error-level visual/verbal severity either, since that's the same mismatch in the other direction.
 
+### When the message leaves out what the user needs
+
+Some messages are fine as Thai but don't do their job: a validation message that doesn't say which field or what the rule is, or a failure involving money, lost data, or a blocked task that gives neither a cause nor a next step. Better wording can't fix that, because the missing part is a fact.
+
+- Don't answer "no change needed", and don't hand back a smoother version of the same vague sentence as the final text. Either one tells the user the message is finished.
+- Lead with the question: which field or cause is it, and what can the user do about it?
+- Then show what the message would look like once that is known, clearly marked as examples for the user to match to real causes: `ถ้าไฟล์ใหญ่เกิน: ไฟล์ต้องไม่เกิน {ขนาดสูงสุด} MB ย่อไฟล์แล้วอัปโหลดใหม่`
+
+This is about messages for end users and customers. Two kinds of short message are already complete, so leave them alone: a Level 1 failure the user can simply retry, and an error on a developer or admin surface that carries a status or error code, since the code is what that reader looks up.
+
 ## Confirmation dialogs
 
 Title and buttons must form a clear question-and-answer pair: buttons should read as direct answers to the title, and the same action's button wording should stay consistent across the app (`[Source-backed principle]`, Microsoft Windows apps writing style). Keep body text as short as the decision actually requires; a dialog interrupts the user's task.

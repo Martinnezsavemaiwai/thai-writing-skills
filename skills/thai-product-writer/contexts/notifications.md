@@ -24,6 +24,8 @@ A notification is read in a glance, often out of context (locked screen, notific
 - Buried: `ระบบตรวจพบว่ามีการทำรายการที่อาจจะผิดปกติเกิดขึ้นกับบัญชีของคุณเมื่อสักครู่นี้`
 - Direct: `พบรายการผิดปกติในบัญชีของคุณ ตรวจสอบทันที`
 
+Short is not the same as complete. A failure that costs the user something (a payment, a booking, a delivery) needs its cause and next step, since the reader has no screen in front of them to work it out from. If the source gives neither, ask before calling it done; see "When the message leaves out what the user needs" in `ux-writing.md`.
+
 ## Don't over-explain in a channel meant to be skimmed
 
 Push/toast copy that restates why the notification exists ("เราส่งข้อความนี้เพื่อแจ้งให้คุณทราบว่า...") wastes the one line a user will actually read. State the fact.
